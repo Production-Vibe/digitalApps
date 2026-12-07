@@ -21,6 +21,7 @@
       <button class="tab-btn" data-tab="plan" type="button" onclick="switchTab('plan')">Планирование</button>
       <button class="tab-btn" data-tab="nomenclatura" type="button" onclick="switchTab('nomenclatura')">Номенклатура</button>
       <button class="tab-btn" data-tab="otchety" type="button" onclick="switchTab('otchety')">Отчёты</button>
+      <button class="tab-btn" data-tab="bom" type="button" onclick="switchTab('bom')">BOM-дерево</button>
     </nav>
     <div class="top-bar__user">
       <span class="user-full-name"></span> (master)
@@ -90,6 +91,14 @@
       <div id="treeSection"></div>
     </section>
 
+    <section id="tab-bom" class="tab-panel" hidden>
+      <div class="page-header">
+        <h1>BOM-дерево</h1>
+        <button onclick="bomReload()" class="btn btn--primary">Обновить</button>
+      </div>
+      <div id="bomTreeContainer"></div>
+    </section>
+
     <section id="tab-otchety" class="tab-panel" hidden>
       <div class="page-header">
         <h1>Отчёты</h1>
@@ -113,6 +122,7 @@
   <script src="/api.js"></script>
   <script src="/ui.js"></script>
   <script src="/catalog-manager.js"></script>
+  <script src="/bom-manager.js"></script>
   <script src="/vendor/chart.umd.min.js"></script>
   <script src="/push-init.js"></script>
   <script>
@@ -145,7 +155,20 @@
       document.querySelectorAll('.tab-panel').forEach(function(p) {
         p.hidden = (p.id !== 'tab-' + name);
       });
+      if (name === 'bom' && !window.__bomManagerMounted) {
+        BomManager.mount(document.getElementById('bomTreeContainer'));
+        window.__bomManagerMounted = true;
+      }
     }
+
+    window.bomReload = function () {
+      var el = document.getElementById('bomTreeContainer');
+      if (!el) return;
+      el.innerHTML = '';
+      window.__bomManagerMounted = false;
+      BomManager.mount(el);
+      window.__bomManagerMounted = true;
+    };
 
     var STATUS_COLORS = {
       created: '#60a5fa',

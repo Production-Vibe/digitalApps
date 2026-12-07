@@ -20,6 +20,7 @@
       <button class="tab-btn active" data-panel="employees" type="button" onclick="switchPanel('employees')">Сотрудники</button>
       <button class="tab-btn" data-panel="catalog" type="button" onclick="switchPanel('catalog')">Номенклатура</button>
       <button class="tab-btn" data-panel="dicts" type="button" onclick="switchPanel('dicts')">Справочники</button>
+      <button class="tab-btn" data-panel="bom" type="button" onclick="switchPanel('bom')">BOM-дерево</button>
     </nav>
     <div class="top-bar__user">
       <span class="user-full-name"></span> (admin)
@@ -84,12 +85,21 @@
       </div>
       <div id="adminDictManager"></div>
     </section>
+
+    <section id="panel-bom" hidden>
+      <div class="page-header">
+        <h1>BOM-дерево</h1>
+        <button onclick="window.__BOM_RELOAD && window.__BOM_RELOAD()" class="btn btn--primary">Обновить</button>
+      </div>
+      <div id="adminBomTree"></div>
+    </section>
   </main>
 
   <script src="/api.js"></script>
   <script src="/ui.js"></script>
   <script src="/catalog-manager.js"></script>
   <script src="/dict-manager.js"></script>
+  <script src="/bom-manager.js"></script>
   <script>
     (async function() {
       var u = await initSession();
@@ -109,9 +119,11 @@
       var emp = document.getElementById('panel-employees');
       var cat = document.getElementById('panel-catalog');
       var dicts = document.getElementById('panel-dicts');
+      var bom = document.getElementById('panel-bom');
       if (emp) emp.hidden = name !== 'employees';
       if (cat) cat.hidden = name !== 'catalog';
       if (dicts) dicts.hidden = name !== 'dicts';
+      if (bom) bom.hidden = name !== 'bom';
       if (name === 'catalog' && !window.__catalogManagerAdminMounted) {
         CatalogManager.mount(document.getElementById('adminCatalogManager'), { showMetrics: false });
         window.__catalogManagerAdminMounted = true;
@@ -120,10 +132,22 @@
         DictManager.mount(document.getElementById('adminDictManager'));
         window.__dictManagerMounted = true;
       }
+      if (name === 'bom' && !window.__bomManagerAdminMounted) {
+        BomManager.mount(document.getElementById('adminBomTree'));
+        window.__bomManagerAdminMounted = true;
+      }
     }
     window.__DICT_RELOAD = function () {
       var dm = document.getElementById('adminDictManager');
       if (dm && window.DictManager && window.DictManager.reload) window.DictManager.reload();
+    };
+    window.__BOM_RELOAD = function () {
+      var el = document.getElementById('adminBomTree');
+      if (!el) return;
+      el.innerHTML = '';
+      window.__bomManagerAdminMounted = false;
+      BomManager.mount(el);
+      window.__bomManagerAdminMounted = true;
     };
     window.__CM_RELOAD = function () {
       var el = document.getElementById('adminCatalogManager');
