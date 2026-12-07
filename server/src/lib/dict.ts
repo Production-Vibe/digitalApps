@@ -29,27 +29,46 @@ export async function listActive(type: DictType): Promise<DictionaryValue[]> {
     .sort((a, b) => (a.sort - b.sort) || a.value.localeCompare(b.value, 'ru'));
 }
 
-export async function toCanonical(type: DictType, raw: unknown): Promise<string | null> {
-  const norm = normalizeDictValue(raw);
-  if (!norm) return '';
-  const rows = await getValues(type);
+function matchValue(rows: DictionaryValue[], norm: string): string | null {
   for (const r of rows) {
     if (!r.isActive) continue;
     if (normalizeDictValue(r.value) === norm) return r.value;
-    if (r.synonyms.map((s) => normalizeDictValue(s)).includes(norm)) return r.value;
+    if (r.synonyms.some((s) => normalizeDictValue(s) === norm)) return r.value;
   }
   return null;
 }
 
+export async function toCanonical(type: DictType, raw: unknown): Promise<string | null> {
+  const norm = normalizeDictValue(raw).replace(/\s*\/\s*/g, '/');
+  if (!norm) return '';
+  const rows = await getValues(type);
+  const whole = matchValue(rows, norm);
+  if (whole !== null) return whole;
+  for (const r of rows) {
+    if (r.isActive) continue;
+    if (normalizeDictValue(r.value) === norm) return null;
+    if (r.synonyms.some((s) => normalizeDictValue(s) === norm)) return null;
+  }
+  if (!norm.includes('/')) return null;
+  const parts = norm.split('/').map((p) => normalizeDictValue(p));
+  if (parts.every((p) => p === '')) return null;
+  for (const p of parts) {
+    if (p === '') continue;
+    if (matchValue(rows, p) === null) return null;
+  }
+  return parts.join('/');
+}
+
 export async function resolveOrCreate(type: DictType, raw: unknown): Promise<{ value: string; created: boolean }> {
-  const canon = await toCanonical(type, raw);
-  if (canon === '') return { value: '', created: false };
-  if (canon !== null) return { value: canon, created: false };
-  const value = normalizeDictValue(raw);
+  const norm = normalizeDictValue(raw);
+  if (!norm) return { value: '', created: false };
+  const rows = await getValues(type);
+  const whole = matchValue(rows, norm);
+  if (whole !== null) return { value: whole, created: false };
   const created = await prisma.dictionaryValue.upsert({
-    where: { type_value: { type, value } },
+    where: { type_value: { type, value: norm } },
     update: { isActive: true },
-    create: { type, value, synonyms: [] },
+    create: { type, value: norm, synonyms: [] },
   });
   return { value: created.value, created: true };
 }

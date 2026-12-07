@@ -82,6 +82,8 @@ model Catalog {
   printJobs    PrintQueue[]
   queueItems   Queue[]
   docLinks     ProductDocLink[]
+  bomParents   BomLink[]    @relation("BomParent")
+  bomChildren  BomLink[]    @relation("BomChild")
 }
 
 model Launches {
@@ -281,4 +283,16 @@ model ProductDocLink {
 
   @@id([docId, partCode])
   @@index([partCode])
+}
+
+model BomLink {
+  parentCode String
+  childCode  String
+  qty        Float
+
+  parent Catalog @relation("BomParent", fields: [parentCode], references: [code])
+  child  Catalog @relation("BomChild", fields: [childCode], references: [code])
+
+  @@id([parentCode, childCode])
+  @@index([childCode])
 }

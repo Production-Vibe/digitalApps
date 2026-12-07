@@ -1,4 +1,4 @@
-import express from 'express';
+﻿import express from 'express';
 import path from 'path';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
@@ -22,6 +22,7 @@ import analyticsRoutes from './routes/analytics.routes';
 import vbaRoutes from './routes/vba.routes';
 import notificationsRoutes from './routes/notifications.routes';
 import pushRoutes from './routes/push.routes';
+import bomRoutes from './routes/bom.routes';
 
 const app = express();
 
@@ -58,6 +59,7 @@ interface PrismaError {
 app.use('/api', wrapRouter(authRoutes));
 app.use('/api/catalog', wrapRouter(catalogRoutes));
 app.use('/api/product-docs', wrapRouter(productDocsRoutes));
+app.use('/api/bom', wrapRouter(bomRoutes));
 app.use('/api/dictionaries', wrapRouter(dictionariesRoutes));
 app.use('/api/equipment', wrapRouter(equipmentRoutes));
 app.use('/api/launches', wrapRouter(launchesRoutes));
@@ -76,18 +78,19 @@ app.use('/', wrapRouter(pageRoutes));
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 app.use((err: PrismaError, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
   if (err && err.code === 'P2003') {
-    res.status(400).json({ error: 'Ссылка на несуществующую запись (нарушение внешнего ключа)' });
+    res.status(400).json({ error: '╨б╤Б╤Л╨╗╨║╨░ ╨╜╨░ ╨╜╨╡╤Б╤Г╤Й╨╡╤Б╤В╨▓╤Г╤О╤Й╤Г╤О ╨╖╨░╨┐╨╕╤Б╤М (╨╜╨░╤А╤Г╤И╨╡╨╜╨╕╨╡ ╨▓╨╜╨╡╤И╨╜╨╡╨│╨╛ ╨║╨╗╤О╤З╨░)' });
     return;
   }
   if (err && err.code === 'P2025') {
-    res.status(404).json({ error: 'Запись не найдена' });
+    res.status(404).json({ error: '╨Ч╨░╨┐╨╕╤Б╤М ╨╜╨╡ ╨╜╨░╨╣╨┤╨╡╨╜╨░' });
     return;
   }
   const msg = err instanceof Error ? err.message : String(err);
   console.error('[server] unhandled error:', msg);
-  res.status(500).json({ error: 'Внутренняя ошибка сервера' });
+  res.status(500).json({ error: '╨Т╨╜╤Г╤В╤А╨╡╨╜╨╜╤П╤П ╨╛╤И╨╕╨▒╨║╨░ ╤Б╨╡╤А╨▓╨╡╤А╨░' });
 });
 
 app.listen(config.port, () => {
   console.log(`[server] listening on http://localhost:${config.port}`);
 });
+
