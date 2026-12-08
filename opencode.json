@@ -19,12 +19,18 @@
     "postgres": {
       "type": "local",
       "command": ["npx", "-y", "@modelcontextprotocol/server-postgres", "postgresql://production_user:{file:tests/e2e/.secrets/pgpass}@localhost:5432/MOSD"],
-      "enabled": true
+      "enabled": false
     },
     "playwright": {
       "type": "local",
       "command": ["npx", "-y", "@playwright/mcp", "--headless"],
-      "enabled": true
+      "enabled": false
+    },
+    "grep_app": {
+      "enabled": false
+    },
+    "websearch": {
+      "enabled": false
     }
   },
   "permission": {

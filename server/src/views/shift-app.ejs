@@ -122,7 +122,7 @@
       }
 
       var html = '<table class="table"><thead><tr>' +
-        '<th>ID</th><th>Обозначение</th><th>Наименование</th><th>ПА</th><th>Кол-во</th><th>Статус</th><th>Дата</th><th></th>' +
+        '<th>ID</th><th>Обозначение</th><th>Наименование</th><th>Заказ</th><th>Кол-во</th><th>Статус</th><th>Дата</th><th></th>' +
         '</tr></thead><tbody>';
 
       filtered.forEach(function(l) {
@@ -176,7 +176,7 @@
         document.getElementById('issueDetails').innerHTML =
           '<p><strong>Запуск:</strong> ' + escHtml(launch.id) + '</p>' +
           '<p><strong>Деталь:</strong> ' + escHtml(desigLabel(launch)) + '</p>' +
-          '<p><strong>ПА:</strong> ' + escHtml(launch.paNumber) + '</p>' +
+          '<p><strong>Заказ:</strong> ' + escHtml(launch.paNumber) + '</p>' +
           '<p><strong>Всего:</strong> ' + fmtNum(launch.qty) + '</p>';
 
         document.getElementById('issueQty').value = roundSmart(launch.qty);
