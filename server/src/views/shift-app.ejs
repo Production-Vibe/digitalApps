@@ -1,233 +1,202 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Выдача нарядов — ЦифровойНаряд</title>
-  <link rel="stylesheet" href="/styles.css">
-  <link rel="manifest" href="/manifest.webmanifest">
-  <meta name="theme-color" content="#131c30">
-  <link rel="icon" href="/icons/icon-192-v2.png" type="image/png">
-  <link rel="apple-touch-icon" href="/icons/apple-touch-icon-180-v2.png">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Наряд">
-</head>
-<body>
-  <header class="top-bar">
-    <div class="top-bar__brand">ЦифровойНаряд</div>
-    <nav class="top-bar__nav">
-      <a href="/shift" class="active">Выдача нарядов</a>
-    </nav>
-    <div class="top-bar__user">
-      <span class="user-full-name"></span> (shift)
-      <button onclick="logout()" class="btn btn--sm">Выйти</button>
-    </div>
-  </header>
-  <main class="container">
-    <div class="page-header">
-      <h1>Выдача нарядов</h1>
-      <button onclick="loadLaunches()" class="btn btn--primary">Обновить</button>
-    </div>
+<div class="page-header">
+  <h1>Выдача нарядов</h1>
+  <button onclick="loadLaunches()" class="btn btn--primary">Обновить</button>
+</div>
 
-    <div class="filter-bar">
-      <input type="text" id="filterSearch" placeholder="Поиск по детали/наименованию" class="input">
-      <select id="filterStatus" class="input" onchange="loadLaunches()">
-        <option value="">Все статусы</option>
-        <option value="to_launch">К запуску</option>
-        <option value="issued">Выдано</option>
-        <option value="in_work">В работе</option>
-        <option value="done">Готово</option>
-      </select>
-    </div>
+<div class="filter-bar">
+  <input type="text" id="filterSearch" placeholder="Поиск по детали/наименованию" class="input">
+  <select id="filterStatus" class="input" onchange="loadLaunches()">
+    <option value="">Все статусы</option>
+    <option value="to_launch">К запуску</option>
+    <option value="issued">Выдано</option>
+    <option value="in_work">В работе</option>
+    <option value="done">Готово</option>
+  </select>
+</div>
 
-    <div id="launchTable">
-      <p class="muted">Загрузка...</p>
-    </div>
-  </main>
+<div id="launchTable">
+  <p class="muted">Загрузка...</p>
+</div>
 
-  <div id="issueModal" class="modal" style="display:none">
-    <div class="modal-content">
-      <h3>Выдача наряда</h3>
-      <div id="issueDetails"></div>
-      <div class="form-group">
-        <label for="issueOperator">Оператор</label>
-        <select id="issueOperator" class="input"></select>
-      </div>
-      <div class="form-group">
-        <label for="issueMachine">Станок</label>
-        <select id="issueMachine" class="input"></select>
-      </div>
-      <div class="form-group">
-        <label for="issueQty">Количество</label>
-        <input type="number" id="issueQty" class="input" min="1">
-      </div>
-      <div class="modal-actions">
-        <button onclick="closeIssueModal()" class="btn btn--sm">Отмена</button>
-        <button onclick="submitIssue()" class="btn btn--primary">Выдать наряд</button>
-      </div>
+<div id="issueModal" class="modal" style="display:none">
+  <div class="modal-content">
+    <h3>Выдача наряда</h3>
+    <div id="issueDetails"></div>
+    <div class="form-group">
+      <label for="issueOperator">Оператор</label>
+      <select id="issueOperator" class="input"></select>
+    </div>
+    <div class="form-group">
+      <label for="issueMachine">Станок</label>
+      <select id="issueMachine" class="input"></select>
+    </div>
+    <div class="form-group">
+      <label for="issueQty">Количество</label>
+      <input type="number" id="issueQty" class="input" min="1">
+    </div>
+    <div class="modal-actions">
+      <button onclick="closeIssueModal()" class="btn btn--sm">Отмена</button>
+      <button onclick="submitIssue()" class="btn btn--primary">Выдать наряд</button>
     </div>
   </div>
+</div>
 
-  <script src="/api.js"></script>
-  <script src="/ui.js"></script>
-  <script src="/push-init.js"></script>
-  <script>
-    (async function() {
-      var u = await initSession();
-      if (!u) return;
-      if (u.role !== 'shift' && u.role !== 'admin') { location.href = '/'; return; }
-      var nameEl = document.querySelector('.user-full-name');
-      if (nameEl) nameEl.textContent = u.fullName;
-      initNotifications();
-      initPush();
-      loadLaunches();
-    })();
+<script>
+  (async function() {
+    var u = await initSession();
+    if (!u) return;
+    if (u.role !== 'shift' && u.role !== 'admin') { location.href = '/'; return; }
+    var nameEl = document.querySelector('.user-full-name');
+    var roleEl = document.querySelector('.user-role');
+    if (nameEl) nameEl.textContent = u.fullName;
+    if (roleEl) roleEl.textContent = ' (' + u.role + ')';
+    initNotifications();
+    initPush();
+    initSidebar();
+    loadLaunches();
+  })();
 
-    var currentLaunch = null;
+  var currentLaunch = null;
 
-    async function loadLaunches() {
-      var status = document.getElementById('filterStatus').value;
-      var url = '/api/launches' + (status ? '?status=' + encodeURIComponent(status) : '');
-      try {
-        var launches = await api(url);
-        renderLaunches(launches);
-      } catch (e) {
-        showToast(e.message, true);
-      }
+  async function loadLaunches() {
+    var status = document.getElementById('filterStatus').value;
+    var url = '/api/launches' + (status ? '?status=' + encodeURIComponent(status) : '');
+    try {
+      var launches = await api(url);
+      renderLaunches(launches);
+    } catch (e) {
+      showToast(e.message, true);
+    }
+  }
+
+  function renderLaunches(launches) {
+    var search = (document.getElementById('filterSearch').value || '').toLowerCase();
+    var container = document.getElementById('launchTable');
+
+    if (!launches || launches.length === 0) {
+      container.innerHTML = emptyBlock('Нет запусков');
+      return;
     }
 
-    function renderLaunches(launches) {
-      var search = (document.getElementById('filterSearch').value || '').toLowerCase();
-      var container = document.getElementById('launchTable');
-
-      if (!launches || launches.length === 0) {
-        container.innerHTML = emptyBlock('Нет запусков');
-        return;
-      }
-
-      var filtered = launches;
-      if (search) {
-        filtered = launches.filter(function(l) {
-          var desig = (l.catalog && l.catalog.designation) || '';
-          return (l.name || '').toLowerCase().indexOf(search) >= 0 ||
-                 (l.partCode || '').toLowerCase().indexOf(search) >= 0 ||
-                 desig.toLowerCase().indexOf(search) >= 0;
-        });
-      }
-
-      if (filtered.length === 0) {
-        container.innerHTML = emptyBlock('По запросу ничего не найдено');
-        return;
-      }
-
-      var html = '<table class="table"><thead><tr>' +
-        '<th>ID</th><th>Обозначение</th><th>Наименование</th><th>Заказ</th><th>Кол-во</th><th>Статус</th><th>Дата</th><th></th>' +
-        '</tr></thead><tbody>';
-
-      filtered.forEach(function(l) {
-        var statusLabels = { to_launch: 'К запуску', issued: 'Выдано', in_work: 'В работе', done: 'Готово' };
-        var statusLabel = statusLabels[l.status] || l.status;
-        var canIssue = l.status === 'to_launch';
-        var desig = (l.catalog && l.catalog.designation) || l.partCode;
-        html += '<tr>' +
-          '<td>' + escHtml(l.id) + '</td>' +
-          '<td>' + escHtml(desig) + '</td>' +
-          '<td>' + escHtml(l.name) + '</td>' +
-          '<td>' + escHtml(l.paNumber) + '</td>' +
-          '<td>' + fmtNum(l.qty) + '</td>' +
-          '<td><span class="badge badge--' + escHtml(l.status === 'to_launch' ? 'info' : (l.status === 'issued' ? 'warn' : (l.status === 'done' ? 'ok' : 'muted'))) + '">' + escHtml(statusLabel) + '</span></td>' +
-          '<td>' + fmtDate(l.createdAt) + '</td>' +
-          '<td>' + (canIssue ? '<button onclick="openIssueModal(\'' + escHtml(l.id) + '\')" class="btn btn--sm btn--primary">Выдать</button>' : '') + '</td>' +
-          '</tr>';
+    var filtered = launches;
+    if (search) {
+      filtered = launches.filter(function(l) {
+        var desig = (l.catalog && l.catalog.designation) || '';
+        return (l.name || '').toLowerCase().indexOf(search) >= 0 ||
+               (l.partCode || '').toLowerCase().indexOf(search) >= 0 ||
+               desig.toLowerCase().indexOf(search) >= 0;
       });
-
-      html += '</tbody></table>';
-      container.innerHTML = html;
     }
 
-    function desigLabel(l) {
-      var desig = (l.catalog && l.catalog.designation) || '';
-      return desig ? desig + ' — ' + l.name : l.name;
+    if (filtered.length === 0) {
+      container.innerHTML = emptyBlock('По запросу ничего не найдено');
+      return;
     }
 
-    async function openIssueModal(launchId) {
-      try {
-        var [launch, operators, machines] = await Promise.all([
-          api('/api/launches/' + encodeURIComponent(launchId)),
-          api('/api/shifts/active-operators'),
-          api('/api/equipment')
-        ]);
-        currentLaunch = launch;
+    var html = '<table class="table"><thead><tr>' +
+      '<th>ID</th><th>Обозначение</th><th>Наименование</th><th>Заказ</th><th>Кол-во</th><th>Статус</th><th>Дата</th><th></th>' +
+      '</tr></thead><tbody>';
 
-        var opSelect = document.getElementById('issueOperator');
-        var machineSelect = document.getElementById('issueMachine');
-
-        opSelect.innerHTML = operators.length === 0
-          ? '<option value="">Нет активных операторов</option>'
-          : operators.map(function(o) {
-              return '<option value="' + escHtml(o.operator) + '" data-station="' + escHtml(o.machine) + '">' + escHtml(o.operator) + ' (' + escHtml(o.machine) + ')</option>';
-            }).join('');
-
-        machineSelect.innerHTML = machines.map(function(m) {
-          return '<option value="' + escHtml(m.name) + '">' + escHtml(m.name) + '</option>';
-        }).join('');
-
-        document.getElementById('issueDetails').innerHTML =
-          '<p><strong>Запуск:</strong> ' + escHtml(launch.id) + '</p>' +
-          '<p><strong>Деталь:</strong> ' + escHtml(desigLabel(launch)) + '</p>' +
-          '<p><strong>Заказ:</strong> ' + escHtml(launch.paNumber) + '</p>' +
-          '<p><strong>Всего:</strong> ' + fmtNum(launch.qty) + '</p>';
-
-        document.getElementById('issueQty').value = roundSmart(launch.qty);
-        document.getElementById('issueModal').style.display = 'flex';
-      } catch (e) {
-        showToast(e.message, true);
-      }
-    }
-
-    function closeIssueModal() {
-      document.getElementById('issueModal').style.display = 'none';
-      currentLaunch = null;
-    }
-
-    async function submitIssue() {
-      if (!currentLaunch) return;
-      var operator = document.getElementById('issueOperator').value;
-      var machine = document.getElementById('issueMachine').value;
-      var qty = roundSmart(parseFloat(document.getElementById('issueQty').value));
-
-      if (!operator) { showToast('Выберите оператора', true); return; }
-      if (!qty || qty <= 0) { showToast('Укажите количество', true); return; }
-
-      try {
-        await api('/api/work-orders/issue', {
-          method: 'POST',
-          body: {
-            launchId: currentLaunch.id,
-            partCode: currentLaunch.partCode,
-            name: currentLaunch.name,
-            designation: (currentLaunch.catalog && currentLaunch.catalog.designation) || '',
-            assembly: currentLaunch.assembly || '',
-            operator: operator,
-            machine: machine,
-            qty: qty
-          }
-        });
-        showToast('Наряд выдан');
-        closeIssueModal();
-        loadLaunches();
-      } catch (e) {
-        showToast(e.message, true);
-      }
-    }
-
-    document.getElementById('filterSearch').addEventListener('input', function() {
-      clearTimeout(this._timer);
-      var input = this;
-      this._timer = setTimeout(function() { renderLaunches(null); loadLaunches(); }, 300);
+    filtered.forEach(function(l) {
+      var statusLabels = { to_launch: 'К запуску', issued: 'Выдано', in_work: 'В работе', done: 'Готово' };
+      var statusLabel = statusLabels[l.status] || l.status;
+      var canIssue = l.status === 'to_launch';
+      var desig = (l.catalog && l.catalog.designation) || l.partCode;
+      html += '<tr>' +
+        '<td>' + escHtml(l.id) + '</td>' +
+        '<td>' + escHtml(desig) + '</td>' +
+        '<td>' + escHtml(l.name) + '</td>' +
+        '<td>' + escHtml(l.paNumber) + '</td>' +
+        '<td>' + fmtNum(l.qty) + '</td>' +
+        '<td><span class="badge badge--' + escHtml(l.status === 'to_launch' ? 'info' : (l.status === 'issued' ? 'warn' : (l.status === 'done' ? 'ok' : 'muted'))) + '">' + escHtml(statusLabel) + '</span></td>' +
+        '<td>' + fmtDate(l.createdAt) + '</td>' +
+        '<td>' + (canIssue ? '<button onclick="openIssueModal(\'' + escHtml(l.id) + '\')" class="btn btn--sm btn--primary">Выдать</button>' : '') + '</td>' +
+        '</tr>';
     });
 
-  </script>
-</body>
-</html>
+    html += '</tbody></table>';
+    container.innerHTML = html;
+  }
+
+  function desigLabel(l) {
+    var desig = (l.catalog && l.catalog.designation) || '';
+    return desig ? desig + ' — ' + l.name : l.name;
+  }
+
+  async function openIssueModal(launchId) {
+    try {
+      var [launch, operators, machines] = await Promise.all([
+        api('/api/launches/' + encodeURIComponent(launchId)),
+        api('/api/shifts/active-operators'),
+        api('/api/equipment')
+      ]);
+      currentLaunch = launch;
+
+      var opSelect = document.getElementById('issueOperator');
+      var machineSelect = document.getElementById('issueMachine');
+
+      opSelect.innerHTML = operators.length === 0
+        ? '<option value="">Нет активных операторов</option>'
+        : operators.map(function(o) {
+            return '<option value="' + escHtml(o.operator) + '" data-station="' + escHtml(o.machine) + '">' + escHtml(o.operator) + ' (' + escHtml(o.machine) + ')</option>';
+          }).join('');
+
+      machineSelect.innerHTML = machines.map(function(m) {
+        return '<option value="' + escHtml(m.name) + '">' + escHtml(m.name) + '</option>';
+      }).join('');
+
+      document.getElementById('issueDetails').innerHTML =
+        '<p><strong>Запуск:</strong> ' + escHtml(launch.id) + '</p>' +
+        '<p><strong>Деталь:</strong> ' + escHtml(desigLabel(launch)) + '</p>' +
+        '<p><strong>Заказ:</strong> ' + escHtml(launch.paNumber) + '</p>' +
+        '<p><strong>Всего:</strong> ' + fmtNum(launch.qty) + '</p>';
+
+      document.getElementById('issueQty').value = roundSmart(launch.qty);
+      document.getElementById('issueModal').style.display = 'flex';
+    } catch (e) {
+      showToast(e.message, true);
+    }
+  }
+
+  function closeIssueModal() {
+    document.getElementById('issueModal').style.display = 'none';
+    currentLaunch = null;
+  }
+
+  async function submitIssue() {
+    if (!currentLaunch) return;
+    var operator = document.getElementById('issueOperator').value;
+    var machine = document.getElementById('issueMachine').value;
+    var qty = roundSmart(parseFloat(document.getElementById('issueQty').value));
+
+    if (!operator) { showToast('Выберите оператора', true); return; }
+    if (!qty || qty <= 0) { showToast('Укажите количество', true); return; }
+
+    try {
+      await api('/api/work-orders/issue', {
+        method: 'POST',
+        body: {
+          launchId: currentLaunch.id,
+          partCode: currentLaunch.partCode,
+          name: currentLaunch.name,
+          designation: (currentLaunch.catalog && currentLaunch.catalog.designation) || '',
+          assembly: currentLaunch.assembly || '',
+          operator: operator,
+          machine: machine,
+          qty: qty
+        }
+      });
+      showToast('Наряд выдан');
+      closeIssueModal();
+      loadLaunches();
+    } catch (e) {
+      showToast(e.message, true);
+    }
+  }
+
+  document.getElementById('filterSearch').addEventListener('input', function() {
+    clearTimeout(this._timer);
+    var input = this;
+    this._timer = setTimeout(function() { renderLaunches(null); loadLaunches(); }, 300);
+  });
+</script>

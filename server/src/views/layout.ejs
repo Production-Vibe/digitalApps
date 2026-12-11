@@ -5,23 +5,39 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= typeof title !== 'undefined' ? title + ' — ' : '' %>ЦифровойНаряд</title>
   <link rel="stylesheet" href="/styles.css">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#131c30">
+  <link rel="icon" href="/icons/icon-192-v2.png" type="image/png">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon-180-v2.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Наряд">
 </head>
 <body>
   <header class="top-bar">
     <div class="top-bar__brand">ЦифровойНаряд</div>
-    <% if (typeof user !== 'undefined' && user) { %>
-      <nav class="top-bar__nav">
-        <% if (user.role === 'master') { %><a href="/master">Планирование</a><% } %>
-        <% if (user.role === 'shift') { %><a href="/shift">Выдача нарядов</a><% } %>
-        <% if (user.role === 'operator') { %><a href="/operator">Оператор</a><% } %>
-        <% if (user.role === 'otk') { %><a href="/otk">ОТК</a><% } %>
-      </nav>
-      <div class="top-bar__user">
-        <span><%= user.fullName %> (<%= user.role %>)</span>
-        <button onclick="logout()" class="btn btn--sm">Выйти</button>
-      </div>
-    <% } %>
+    <button class="top-bar__toggle" id="sidebarToggle" type="button" aria-label="Открыть меню">☰</button>
+    <nav class="top-bar__nav"></nav>
+    <div class="top-bar__user">
+      <span class="user-full-name"></span><span class="user-role"></span>
+      <button onclick="logout()" class="btn btn--sm">Выйти</button>
+    </div>
   </header>
+
+  <div class="sidebar__overlay" id="sidebarOverlay"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar__brand">ЦифровойНаряд</div>
+    <nav class="sidebar__nav" id="sidebarNav"></nav>
+    <div class="sidebar__footer">
+      <button onclick="logout()" class="btn btn--sm btn--full">Выйти</button>
+    </div>
+  </aside>
+
+  <script src="/api.js"></script>
+  <script src="/ui.js"></script>
+  <script src="/sidebar.js"></script>
+  <script src="/push-init.js"></script>
+
   <main class="container">
     <%- body %>
   </main>

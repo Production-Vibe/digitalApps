@@ -1,239 +1,209 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ОТК — ЦифровойНаряд</title>
-  <link rel="stylesheet" href="/styles.css">
-  <link rel="manifest" href="/manifest.webmanifest">
-  <meta name="theme-color" content="#131c30">
-  <link rel="icon" href="/icons/icon-192-v2.png" type="image/png">
-  <link rel="apple-touch-icon" href="/icons/apple-touch-icon-180-v2.png">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Наряд">
-</head>
-<body>
-  <header class="top-bar">
-    <div class="top-bar__brand">ЦифровойНаряд</div>
-    <nav class="top-bar__nav">
-      <a href="/otk" class="active">ОТК</a>
-    </nav>
-    <div class="top-bar__user">
-      <span class="user-full-name"></span> (otk)
-      <button onclick="logout()" class="btn btn--sm">Выйти</button>
-    </div>
-  </header>
-  <main class="container">
-    <div class="page-header">
-      <h1>Контроль ОТК</h1>
-      <button onclick="loadQueue()" class="btn btn--primary">Обновить</button>
-    </div>
-    <div id="queueSection">
-      <p class="muted">Загрузка...</p>
-    </div>
-  </main>
+<div class="page-header">
+  <h1>Контроль ОТК</h1>
+  <button onclick="loadQueue()" class="btn btn--primary">Обновить</button>
+</div>
+<div id="queueSection">
+  <p class="muted">Загрузка...</p>
+</div>
 
-  <div id="naryadModal" class="modal" style="display:none">
-    <div class="modal-content modal-content--wide">
-      <div id="naryadContent"><p class="muted">Загрузка наряда...</p></div>
-      <div class="modal-actions">
-        <button onclick="closeNaryadModal()" class="btn btn--sm">Закрыть</button>
-      </div>
+<div id="naryadModal" class="modal" style="display:none">
+  <div class="modal-content modal-content--wide">
+    <div id="naryadContent"><p class="muted">Загрузка наряда...</p></div>
+    <div class="modal-actions">
+      <button onclick="closeNaryadModal()" class="btn btn--sm">Закрыть</button>
     </div>
   </div>
+</div>
 
-  <script src="/api.js"></script>
-  <script src="/ui.js"></script>
-  <script src="/push-init.js"></script>
-  <script>
-    (async function() {
-      var u = await initSession();
-      if (!u) return;
-      if (u.role !== 'otk' && u.role !== 'admin') { location.href = '/'; return; }
-      var nameEl = document.querySelector('.user-full-name');
-      if (nameEl) nameEl.textContent = u.fullName;
-      initNotifications();
-      initPush();
-      loadQueue();
-    })();
+<script>
+  (async function() {
+    var u = await initSession();
+    if (!u) return;
+    if (u.role !== 'otk' && u.role !== 'admin') { location.href = '/'; return; }
+    var nameEl = document.querySelector('.user-full-name');
+    var roleEl = document.querySelector('.user-role');
+    if (nameEl) nameEl.textContent = u.fullName;
+    if (roleEl) roleEl.textContent = ' (' + u.role + ')';
+    initNotifications();
+    initPush();
+    initSidebar();
+    loadQueue();
+  })();
 
-    var currentOrder = null;
+  var currentOrder = null;
 
-    async function loadQueue() {
-      try {
-        var queue = await api('/api/otk/queue');
-        renderQueue(queue);
-      } catch (e) {
-        showToast(e.message, true);
-      }
+  async function loadQueue() {
+    try {
+      var queue = await api('/api/otk/queue');
+      renderQueue(queue);
+    } catch (e) {
+      showToast(e.message, true);
+    }
+  }
+
+  function renderQueue(queue) {
+    var el = document.getElementById('queueSection');
+    if (!queue || queue.length === 0) {
+      el.innerHTML = emptyBlock('Очередь пуста. Все наряды приняты.');
+      return;
     }
 
-    function renderQueue(queue) {
-      var el = document.getElementById('queueSection');
-      if (!queue || queue.length === 0) {
-        el.innerHTML = emptyBlock('Очередь пуста. Все наряды приняты.');
-        return;
-      }
+    var html = '<table class="table"><thead><tr>' +
+      '<th>Наряд</th><th>Обозначение</th><th>Наименование</th><th>Оператор</th><th>Станок</th><th>Кол-во</th>' +
+      '<th>Переходы</th><th>Проверено</th><th>Статус</th><th></th></tr></thead><tbody>';
 
-      var html = '<table class="table"><thead><tr>' +
-        '<th>Наряд</th><th>Обозначение</th><th>Наименование</th><th>Оператор</th><th>Станок</th><th>Кол-во</th>' +
-        '<th>Переходы</th><th>Проверено</th><th>Статус</th><th></th></tr></thead><tbody>';
+    queue.forEach(function(o) {
+      var isRework = o.status === 'rework';
+      var statusLabel = isRework ? 'Доработка' : (o.status === 'waiting_otk' ? 'Ждёт ОТК' : o.status);
+      var badge = isRework ? 'badge--error' : 'badge--warn';
+      var agg = o.aggregates || {};
+      var desig = o.designation || o.partCode;
+      html += '<tr>' +
+        '<td>' + escHtml(o.number) + '</td>' +
+        '<td>' + escHtml(desig) + '</td>' +
+        '<td>' + escHtml(o.name) + '</td>' +
+        '<td>' + escHtml(o.operator) + '</td>' +
+        '<td>' + escHtml(o.machine) + '</td>' +
+        '<td>' + fmtNum(o.qty) + '</td>' +
+        '<td>' + agg.transitionCount + '</td>' +
+        '<td>' + agg.checkedCount + '/' + agg.transitionCount + '</td>' +
+        '<td><span class="badge ' + badge + '">' + escHtml(statusLabel) + '</span></td>' +
+        '<td><button onclick="openNaryad(\'' + escHtml(o.number) + '\')" class="btn btn--sm btn--primary">Открыть</button></td>' +
+        '</tr>';
+    });
 
-      queue.forEach(function(o) {
-        var isRework = o.status === 'rework';
-        var statusLabel = isRework ? 'Доработка' : (o.status === 'waiting_otk' ? 'Ждёт ОТК' : o.status);
-        var badge = isRework ? 'badge--error' : 'badge--warn';
-        var agg = o.aggregates || {};
-        var desig = o.designation || o.partCode;
+    html += '</tbody></table>';
+    el.innerHTML = html;
+  }
+
+  async function openNaryad(number) {
+    document.getElementById('naryadModal').style.display = 'flex';
+    var content = document.getElementById('naryadContent');
+    content.innerHTML = '<p class="muted">Загрузка наряда...</p>';
+    try {
+      var data = await api('/api/otk/naryad/' + encodeURIComponent(number));
+      renderNaryad(data);
+    } catch (e) {
+      content.innerHTML = '<div class="alert alert--error">' + escHtml(e.message) + '</div>';
+    }
+  }
+
+  function renderNaryad(data) {
+    var content = document.getElementById('naryadContent');
+    var o = data.order;
+
+    var html = '<h3>Наряд: ' + escHtml(o.number) + '</h3>';
+    html += '<p><strong>Деталь:</strong> ' + escHtml(o.designation ? o.designation + ' — ' + o.name : o.name) + '</p>';
+    html += '<p><strong>Оператор:</strong> ' + escHtml(o.operator) + ' | <strong>Станок:</strong> ' + escHtml(o.machine) + ' | <strong>Кол-во:</strong> ' + fmtNum(o.qty) + '</p>';
+    if (o.reworkReason) {
+      html += '<div class="alert alert--error"><strong>Причина доработки:</strong> ' + escHtml(o.reworkReason) + '</div>';
+    }
+
+    if (data.transitions && data.transitions.length > 0) {
+      html += '<h4 style="margin-top:1rem">Переходы</h4>';
+      html += '<table class="table"><thead><tr>' +
+        '<th>№</th><th>Описание</th><th>Оператор</th><th>Время</th><th>Станок</th><th>Кол-во</th><th>Статус</th><th>Принято</th><th>Брак</th><th></th>' +
+        '</tr></thead><tbody>';
+
+      var statusLabels = { in_progress: 'В работе', completed: 'Завершён', checked: 'Проверен' };
+
+      data.transitions.forEach(function(t) {
+        var label = statusLabels[t.status] || t.status;
         html += '<tr>' +
-          '<td>' + escHtml(o.number) + '</td>' +
-          '<td>' + escHtml(desig) + '</td>' +
-          '<td>' + escHtml(o.name) + '</td>' +
-          '<td>' + escHtml(o.operator) + '</td>' +
-          '<td>' + escHtml(o.machine) + '</td>' +
-          '<td>' + fmtNum(o.qty) + '</td>' +
-          '<td>' + agg.transitionCount + '</td>' +
-          '<td>' + agg.checkedCount + '/' + agg.transitionCount + '</td>' +
-          '<td><span class="badge ' + badge + '">' + escHtml(statusLabel) + '</span></td>' +
-          '<td><button onclick="openNaryad(\'' + escHtml(o.number) + '\')" class="btn btn--sm btn--primary">Открыть</button></td>' +
+          '<td>' + escHtml(t.number) + '</td>' +
+          '<td>' + escHtml(t.description) + '</td>' +
+          '<td>' + escHtml(t.operator) + '</td>' +
+          '<td>' + fmtNum(t.time) + '</td>' +
+          '<td>' + escHtml(t.machine) + '</td>' +
+          '<td>' + fmtNum(t.qty) + '</td>' +
+          '<td><span class="badge ' + (t.status === 'checked' ? 'badge--ok' : (t.status === 'completed' ? 'badge--warn' : 'badge--info')) + '">' + escHtml(label) + '</span></td>' +
+          '<td>' + fmtNum(t.accepted) + '</td>' +
+          '<td>' + fmtNum(t.defect) + '</td>' +
+          '<td>' + (t.status === 'completed' ? '<button onclick="checkTransition(\'' + escHtml(t.id) + '\', ' + roundSmart(o.qty) + ')" class="btn btn--sm btn--primary">Проверить</button>' : '') + '</td>' +
           '</tr>';
       });
 
       html += '</tbody></table>';
-      el.innerHTML = html;
+    } else {
+      html += '<p class="muted" style="margin-top:1rem">Нет переходов</p>';
     }
 
-    async function openNaryad(number) {
-      document.getElementById('naryadModal').style.display = 'flex';
-      var content = document.getElementById('naryadContent');
-      content.innerHTML = '<p class="muted">Загрузка наряда...</p>';
-      try {
-        var data = await api('/api/otk/naryad/' + encodeURIComponent(number));
-        renderNaryad(data);
-      } catch (e) {
-        content.innerHTML = '<div class="alert alert--error">' + escHtml(e.message) + '</div>';
-      }
+    var canClose = o.status === 'rework' || (data.transitions && data.transitions.some(function(t) { return t.status === 'checked'; }));
+    html += '<div class="modal-actions">';
+    if (canClose) {
+      html += '<input type="text" id="closeReason" class="input" placeholder="Причина брака" style="width:200px">';
+      html += '<input type="text" id="closeComment" class="input" placeholder="Комментарий" style="width:200px">';
+      html += '<button onclick="closeNaryad(\'' + escHtml(o.number) + '\')" class="btn btn--primary">Закрыть наряд</button>';
+    }
+    if (o.status === 'waiting_otk') {
+      html += '<input type="text" id="reworkReason" class="input" placeholder="Причина доработки" style="width:200px">';
+      html += '<button onclick="sendToRework(\'' + escHtml(o.number) + '\')" class="btn">На доработку</button>';
+    }
+    html += '</div>';
+
+    content.innerHTML = html;
+  }
+
+  function closeNaryadModal() {
+    document.getElementById('naryadModal').style.display = 'none';
+    currentOrder = null;
+    loadQueue();
+  }
+
+  async function checkTransition(transitionId, maxQty) {
+    var accepted = prompt('Принято (max ' + fmtNum(maxQty) + '):');
+    if (accepted === null) return;
+    var acceptedNum = roundSmart(parseFloat(accepted) || 0);
+    var defect = prompt('Брак:');
+    if (defect === null) return;
+    var defectNum = roundSmart(parseFloat(defect) || 0);
+
+    if (acceptedNum + defectNum > maxQty) {
+      showToast('Принято+Брак превышает количество', true);
+      return;
     }
 
-    function renderNaryad(data) {
-      var content = document.getElementById('naryadContent');
-      var o = data.order;
-
-      var html = '<h3>Наряд: ' + escHtml(o.number) + '</h3>';
-      html += '<p><strong>Деталь:</strong> ' + escHtml(o.designation ? o.designation + ' — ' + o.name : o.name) + '</p>';
-      html += '<p><strong>Оператор:</strong> ' + escHtml(o.operator) + ' | <strong>Станок:</strong> ' + escHtml(o.machine) + ' | <strong>Кол-во:</strong> ' + fmtNum(o.qty) + '</p>';
-      if (o.reworkReason) {
-        html += '<div class="alert alert--error"><strong>Причина доработки:</strong> ' + escHtml(o.reworkReason) + '</div>';
-      }
-
-      if (data.transitions && data.transitions.length > 0) {
-        html += '<h4 style="margin-top:1rem">Переходы</h4>';
-        html += '<table class="table"><thead><tr>' +
-          '<th>№</th><th>Описание</th><th>Оператор</th><th>Время</th><th>Станок</th><th>Кол-во</th><th>Статус</th><th>Принято</th><th>Брак</th><th></th>' +
-          '</tr></thead><tbody>';
-
-        var statusLabels = { in_progress: 'В работе', completed: 'Завершён', checked: 'Проверен' };
-
-        data.transitions.forEach(function(t) {
-          var label = statusLabels[t.status] || t.status;
-          html += '<tr>' +
-            '<td>' + escHtml(t.number) + '</td>' +
-            '<td>' + escHtml(t.description) + '</td>' +
-            '<td>' + escHtml(t.operator) + '</td>' +
-            '<td>' + fmtNum(t.time) + '</td>' +
-            '<td>' + escHtml(t.machine) + '</td>' +
-            '<td>' + fmtNum(t.qty) + '</td>' +
-            '<td><span class="badge ' + (t.status === 'checked' ? 'badge--ok' : (t.status === 'completed' ? 'badge--warn' : 'badge--info')) + '">' + escHtml(label) + '</span></td>' +
-            '<td>' + fmtNum(t.accepted) + '</td>' +
-            '<td>' + fmtNum(t.defect) + '</td>' +
-            '<td>' + (t.status === 'completed' ? '<button onclick="checkTransition(\'' + escHtml(t.id) + '\', ' + roundSmart(o.qty) + ')" class="btn btn--sm btn--primary">Проверить</button>' : '') + '</td>' +
-            '</tr>';
-        });
-
-        html += '</tbody></table>';
-      } else {
-        html += '<p class="muted" style="margin-top:1rem">Нет переходов</p>';
-      }
-
-      var canClose = o.status === 'rework' || (data.transitions && data.transitions.some(function(t) { return t.status === 'checked'; }));
-      html += '<div class="modal-actions">';
-      if (canClose) {
-        html += '<input type="text" id="closeReason" class="input" placeholder="Причина брака" style="width:200px">';
-        html += '<input type="text" id="closeComment" class="input" placeholder="Комментарий" style="width:200px">';
-        html += '<button onclick="closeNaryad(\'' + escHtml(o.number) + '\')" class="btn btn--primary">Закрыть наряд</button>';
-      }
-      if (o.status === 'waiting_otk') {
-        html += '<input type="text" id="reworkReason" class="input" placeholder="Причина доработки" style="width:200px">';
-        html += '<button onclick="sendToRework(\'' + escHtml(o.number) + '\')" class="btn">На доработку</button>';
-      }
-      html += '</div>';
-
-      content.innerHTML = html;
+    try {
+      var res = await api('/api/transitions/check', {
+        method: 'POST',
+        body: { id: transitionId, accepted: acceptedNum, defect: defectNum }
+      });
+      showToast('Переход проверен');
+      openNaryad(res.orderNumber);
+    } catch (e) {
+      showToast(e.message, true);
     }
+  }
 
-    function closeNaryadModal() {
-      document.getElementById('naryadModal').style.display = 'none';
-      currentOrder = null;
-      loadQueue();
+  async function sendToRework(number) {
+    var reason = document.getElementById('reworkReason').value;
+    var user = getCurrentUser();
+    if (!reason) { showToast('Укажите причину доработки', true); return; }
+    try {
+      await api('/api/otk/rework', {
+        method: 'POST',
+        body: { orderNumber: number, reworkReason: reason, closedBy: user.fullName }
+      });
+      showToast('Наряд отправлен на доработку');
+      closeNaryadModal();
+    } catch (e) {
+      showToast(e.message, true);
     }
+  }
 
-    async function checkTransition(transitionId, maxQty) {
-      var accepted = prompt('Принято (max ' + fmtNum(maxQty) + '):');
-      if (accepted === null) return;
-      var acceptedNum = roundSmart(parseFloat(accepted) || 0);
-      var defect = prompt('Брак:');
-      if (defect === null) return;
-      var defectNum = roundSmart(parseFloat(defect) || 0);
-
-      if (acceptedNum + defectNum > maxQty) {
-        showToast('Принято+Брак превышает количество', true);
-        return;
-      }
-
-      try {
-        var res = await api('/api/transitions/check', {
-          method: 'POST',
-          body: { id: transitionId, accepted: acceptedNum, defect: defectNum }
-        });
-        showToast('Переход проверен');
-        openNaryad(res.orderNumber);
-      } catch (e) {
-        showToast(e.message, true);
-      }
+  async function closeNaryad(number) {
+    var reason = document.getElementById('closeReason').value;
+    var comment = document.getElementById('closeComment').value;
+    var user = getCurrentUser();
+    try {
+      await api('/api/otk/close', {
+        method: 'POST',
+        body: { orderNumber: number, defectReason: reason, comment: comment, closedBy: user.fullName }
+      });
+      showToast('Наряд закрыт');
+      closeNaryadModal();
+    } catch (e) {
+      showToast(e.message, true);
     }
-
-    async function sendToRework(number) {
-      var reason = document.getElementById('reworkReason').value;
-      var user = getCurrentUser();
-      if (!reason) { showToast('Укажите причину доработки', true); return; }
-      try {
-        await api('/api/otk/rework', {
-          method: 'POST',
-          body: { orderNumber: number, reworkReason: reason, closedBy: user.fullName }
-        });
-        showToast('Наряд отправлен на доработку');
-        closeNaryadModal();
-      } catch (e) {
-        showToast(e.message, true);
-      }
-    }
-
-    async function closeNaryad(number) {
-      var reason = document.getElementById('closeReason').value;
-      var comment = document.getElementById('closeComment').value;
-      var user = getCurrentUser();
-      try {
-        await api('/api/otk/close', {
-          method: 'POST',
-          body: { orderNumber: number, defectReason: reason, comment: comment, closedBy: user.fullName }
-        });
-        showToast('Наряд закрыт');
-        closeNaryadModal();
-      } catch (e) {
-        showToast(e.message, true);
-      }
-    }
-  </script>
-</body>
-</html>
+  }
+</script>
