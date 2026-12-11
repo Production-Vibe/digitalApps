@@ -146,7 +146,12 @@ function initNotifications() {
       await api('/api/notifications/' + id + '/read', { method: 'POST' });
     } catch (e) {}
     document.getElementById('notifPanel').style.display = 'none';
-    if (link) window.location.href = link;
+    if (link) {
+      var cur = getCurrentUser();
+      if (!(cur && link === '/login')) {
+        window.location.href = link;
+      }
+    }
     poll();
   };
   window.reloadNotifPanel = function () { poll(); };

@@ -98,17 +98,18 @@
       else location.href = '/';
     }
 
-    function showAuthError(message) {
-      var errDiv = document.querySelector('.alert--error');
-      if (errDiv) errDiv.textContent = message;
-      else {
-        var d = document.createElement('div');
-        d.className = 'alert alert--error';
-        d.textContent = message;
-        var card = document.querySelector('.auth-card');
-        card.insertBefore(d, card.querySelector('.auth-tabs'));
-      }
-    }
+function showAuthMessage(message, className) {
+  className = className || 'alert--error';
+  var errDiv = document.querySelector('.' + className);
+  if (errDiv) errDiv.textContent = message;
+  else {
+    var d = document.createElement('div');
+    d.className = 'alert ' + className;
+    d.textContent = message;
+    var card = document.querySelector('.auth-card');
+    card.insertBefore(d, card.querySelector('.auth-tabs'));
+  }
+}
 
     document.getElementById('loginForm').addEventListener('submit', async function(e) {
       e.preventDefault();
@@ -132,7 +133,7 @@
           setSession(data.user, data.accessToken);
           redirectByRole(data.user);
         } else {
-          showAuthError(data.error || 'Ошибка авторизации');
+          showAuthMessage(data.error || 'Ошибка авторизации');
         }
       } catch {
         alert('Сервер недоступен');
@@ -148,7 +149,7 @@
       var password = document.getElementById('regPassword').value;
       var confirm = document.getElementById('regConfirm').value;
       if (password !== confirm) {
-        showAuthError('Пароли не совпадают');
+        showAuthMessage('Пароли не совпадают');
         return;
       }
       submitBtn.disabled = true;
@@ -165,10 +166,10 @@
         });
         var data = await res.json();
         if (res.ok) {
-          showAuthError(data.message || 'Регистрация отправлена. Ожидайте активации администратором.');
+          showAuthMessage(data.message || 'Регистрация отправлена. Ожидайте активации администратором.', 'alert--warn');
           document.getElementById('registerForm').reset();
         } else {
-          showAuthError(data.error || 'Ошибка регистрации');
+          showAuthMessage(data.error || 'Ошибка регистрации');
         }
       } catch {
         alert('Сервер недоступен');

@@ -45,6 +45,14 @@ router.post('/open', requireAuth('operator'), async (req, res) => {
     return;
   }
 
+  const ownShift = await prisma.shifts.findFirst({
+    where: { operator, machine, status: 'open' },
+  });
+  if (ownShift) {
+    res.status(400).json({ error: `У вас уже открыта смена на станке ${machine}` });
+    return;
+  }
+
   const shift = await prisma.shifts.create({
     data: { id: generateShiftId(), operator, machine, status: 'open' },
   });
