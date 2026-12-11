@@ -151,19 +151,32 @@ export async function approveApplication(
   }
 
   const existing = await prisma.employees.findUnique({ where: { login: application.login } });
+  let employee;
   if (existing) {
-    throw new Error('Сотрудник с таким логином уже существует');
+    if (existing.isActive) {
+      throw new Error('Сотрудник с таким логином уже существует');
+    }
+    // Реактивация ранее деактивированного сотрудника под тем же логином.
+    employee = await prisma.employees.update({
+      where: { login: application.login },
+      data: {
+        fullName: application.fullName,
+        role: application.role,
+        password: finalPasswordHash,
+        isActive: true,
+      },
+    });
+  } else {
+    employee = await prisma.employees.create({
+      data: {
+        login: application.login,
+        fullName: application.fullName,
+        role: application.role,
+        password: finalPasswordHash,
+        isActive: true,
+      },
+    });
   }
-
-  const employee = await prisma.employees.create({
-    data: {
-      login: application.login,
-      fullName: application.fullName,
-      role: application.role,
-      password: finalPasswordHash,
-      isActive: true,
-    },
-  });
 
   await prisma.employeeApplication.update({
     where: { id },
