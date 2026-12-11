@@ -198,6 +198,22 @@ model Employees {
   isActive Boolean      @default(true)
 }
 
+model EmployeeApplication {
+  id            String        @id @default(cuid())
+  login         String        @unique
+  fullName      String
+  role          EmployeeRole
+  passwordHash  String?
+  status        String        @default("pending") // pending, approved, rejected
+  createdAt     DateTime      @default(now())
+  processedAt   DateTime?
+  processedBy   String?       // login админа, который обработал
+  rejectionReason String?
+
+  @@index([status])
+  @@index([login])
+}
+
 model Notification {
   id          String        @id @default(cuid())
   targetLogin String?

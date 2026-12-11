@@ -18,6 +18,7 @@
     <div class="top-bar__brand">ЦифровойНаряд</div>
     <nav class="top-bar__nav">
       <button class="tab-btn active" data-panel="employees" type="button" onclick="switchPanel('employees')">Сотрудники</button>
+      <button class="tab-btn" data-panel="applications" type="button" onclick="switchPanel('applications')">Заявки на регистрацию</button>
       <button class="tab-btn" data-panel="catalog" type="button" onclick="switchPanel('catalog')">Номенклатура</button>
       <button class="tab-btn" data-panel="dicts" type="button" onclick="switchPanel('dicts')">Справочники</button>
     </nav>
@@ -69,6 +70,17 @@
       </section>
     </section>
 
+    <section id="panel-applications" hidden>
+      <div class="page-header">
+        <h1>Заявки на регистрацию</h1>
+        <button onclick="loadApplications()" class="btn btn--primary">Обновить</button>
+      </div>
+      <section class="panel">
+        <h2>Ожидают активации</h2>
+        <div id="applicationsSection"><p class="muted">Загрузка...</p></div>
+      </section>
+    </section>
+
     <section id="panel-catalog" hidden>
       <div class="page-header">
         <h1>Номенклатура</h1>
@@ -110,10 +122,13 @@
       var cat = document.getElementById('panel-catalog');
       var dicts = document.getElementById('panel-dicts');
       var bom = document.getElementById('panel-bom');
+      var app = document.getElementById('panel-applications');
       if (emp) emp.hidden = name !== 'employees';
       if (cat) cat.hidden = name !== 'catalog';
       if (dicts) dicts.hidden = name !== 'dicts';
       if (bom) bom.hidden = name !== 'bom';
+      if (app) app.hidden = name !== 'applications';
+      if (name === 'applications') { loadApplications(); }
       if (name === 'catalog' && !window.__catalogManagerAdminMounted) {
         CatalogManager.mount(document.getElementById('adminCatalogManager'), { showMetrics: false });
         window.__catalogManagerAdminMounted = true;
@@ -139,7 +154,7 @@
       var btn = this.querySelector('button[type="submit"]');
       btn.disabled = true;
       try {
-        var res = await api('/api/admin/employees', {
+        var res = await api('/api/employees', {
           method: 'POST',
           body: {
             fullName: document.getElementById('newFullName').value,
@@ -160,7 +175,7 @@
 
     async function loadEmployees() {
       try {
-        var list = await api('/api/admin/employees');
+        var list = await api('/api/employees/active');
         renderEmployees(list);
       } catch (e) {
         showToast(e.message, true);
@@ -217,7 +232,7 @@
       if (pwInput && pwInput.value) body.password = pwInput.value;
       if (Object.keys(body).length === 0) { showToast('Нечего применить', true); return; }
       try {
-        await api('/api/admin/employees/' + encodeURIComponent(login), { method: 'PUT', body: body });
+        await api('/api/employees/' + encodeURIComponent(login), { method: 'PUT', body: body });
         showToast('Сохранено');
         if (pwInput) pwInput.value = '';
         if (roleSel) roleSel.value = body.role || roleSel.value;
@@ -228,9 +243,77 @@
 
     async function toggleActive(login, isActive) {
       try {
-        await api('/api/admin/employees/' + encodeURIComponent(login), { method: 'PATCH', body: { isActive: isActive } });
+        await api('/api/employees/' + encodeURIComponent(login) + '/active', { method: 'PATCH', body: { isActive: isActive } });
         showToast(isActive ? 'Учётная запись включена' : 'Учётная запись отключена');
         loadEmployees();
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    async function loadApplications() {
+      try {
+        var list = await api('/api/employees/employee-applications');
+        renderApplications(list);
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    function renderApplications(list) {
+      var el = document.getElementById('applicationsSection');
+      if (!list || list.length === 0) {
+        el.innerHTML = emptyBlock('Нет заявок');
+        return;
+      }
+      var html = '<table class="table"><thead><tr>' +
+        '<th>ФИО</th><th>Логин</th><th>Роль</th><th>Статус</th><th>Подана</th><th>Действия</th>' +
+        '</tr></thead><tbody>';
+
+      list.forEach(function(app) {
+        var statusClass = app.status === 'pending' ? 'badge--warning' : (app.status === 'approved' ? 'badge--ok' : 'badge--error');
+        var statusText = app.status === 'pending' ? 'Ожидает' : (app.status === 'approved' ? 'Одобрена' : 'Отклонена');
+        var actions = '';
+        if (app.status === 'pending') {
+          actions += '<button onclick="approveApp(\'' + escHtml(app.id) + '\')" class="btn btn--sm btn--primary">Утвердить</button> ';
+          actions += '<button onclick="rejectApp(\'' + escHtml(app.id) + '\')" class="btn btn--sm">Отклонить</button>';
+        } else {
+          actions += '<span class="muted">Обработано ' + escHtml(app.processedBy || '—') + '</span>';
+          if (app.rejectionReason) actions += ' — ' + escHtml(app.rejectionReason);
+        }
+        html += '<tr>' +
+          '<td>' + escHtml(app.fullName) + '</td>' +
+          '<td>' + escHtml(app.login) + '</td>' +
+          '<td>' + escHtml(app.role) + '</td>' +
+          '<td><span class="badge ' + statusClass + '">' + statusText + '</span></td>' +
+          '<td>' + escHtml(new Date(app.createdAt).toLocaleString()) + '</td>' +
+          '<td>' + actions + '</td>' +
+          '</tr>';
+      });
+
+      html += '</tbody></table>';
+      el.innerHTML = html;
+    }
+
+    async function approveApp(id) {
+      var password = prompt('Введите пароль для нового сотрудника:');
+      if (password === null || !password) return;
+      try {
+        await api('/api/employees/employee-applications/' + encodeURIComponent(id) + '/approve', { method: 'PATCH', body: { password: password } });
+        showToast('Сотрудник активирован');
+        loadApplications();
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    async function rejectApp(id) {
+      var reason = prompt('Укажите причину отклонения:');
+      if (reason === null || !reason.trim()) return;
+      try {
+        await api('/api/employees/employee-applications/' + encodeURIComponent(id) + '/reject', { method: 'PATCH', body: { rejectionReason: reason.trim() } });
+        showToast('Заявка отклонена');
+        loadApplications();
       } catch (e) {
         showToast(e.message, true);
       }

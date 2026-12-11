@@ -468,6 +468,14 @@ body {
   max-width: 400px;
 }
 
+.auth-logo {
+  display: block;
+  width: 96px;
+  height: auto;
+  margin: 0 auto 0.5rem;
+  border-radius: var(--radius-sm);
+}
+
 .auth-card__title {
   text-align: center;
   font-size: 1.45rem;
@@ -479,13 +487,7 @@ body {
   gap: 0.5rem;
 }
 
-.auth-card__title::before {
-  content: '';
-  width: 12px;
-  height: 12px;
-  border-radius: 3px;
-  background: linear-gradient(135deg, #60a5fa, var(--accent));
-}
+
 
 .auth-card__subtitle {
   text-align: center;

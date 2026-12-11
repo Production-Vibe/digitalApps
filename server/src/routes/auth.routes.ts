@@ -1,7 +1,6 @@
 import { Router } from 'express';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
-import { Prisma } from '@prisma/client';
 import { prisma } from '../lib/prisma';
 import { config } from '../config';
 import { requireAuth, AuthRequest } from '../middleware/auth';
@@ -63,47 +62,6 @@ router.post('/login', authLimiter, async (req, res) => {
 
   resetLoginAttempts(login);
   startSession(res, employee, !!remember);
-});
-
-router.post('/register', authLimiter, async (req, res) => {
-  const { fullName, login, password, confirmPassword, remember } = req.body || {};
-  const loginTrim = typeof login === 'string' ? login.trim() : '';
-  const fullNameTrim = typeof fullName === 'string' ? fullName.trim() : '';
-
-  if (!loginTrim || loginTrim.length > 40) {
-    res.status(400).json({ error: 'Логин обязателен (до 40 символов)' });
-    return;
-  }
-  if (!fullNameTrim || fullNameTrim.split(/\s+/).length < 2 || fullNameTrim.length > 100) {
-    res.status(400).json({ error: 'Укажите фамилию и инициалы' });
-    return;
-  }
-  if (typeof password !== 'string' || password.length < 6) {
-    res.status(400).json({ error: 'Пароль должен быть не короче 6 символов' });
-    return;
-  }
-  if (password !== confirmPassword) {
-    res.status(400).json({ error: 'Пароли не совпадают' });
-    return;
-  }
-
-  try {
-    const employee = await prisma.employees.create({
-      data: {
-        login: loginTrim,
-        fullName: fullNameTrim,
-        role: 'operator',
-        password: await bcrypt.hash(password, 10),
-      },
-    });
-    startSession(res, employee, !!remember);
-  } catch (e) {
-    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
-      res.status(409).json({ error: 'Логин уже занят' });
-      return;
-    }
-    throw e;
-  }
 });
 
 router.post('/refresh', authLimiter, async (req, res) => {
