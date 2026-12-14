@@ -29,3 +29,7 @@
 .opencode/loop/dry-run/
 .opencode/loop/restart-request.json
 .opencode/loop/restart-request.json.tmp
+
+# Инструменты опенкода и IDE — не часть репозитория проекта.
+.agents/
+.vscode/
