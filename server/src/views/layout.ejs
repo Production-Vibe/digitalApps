@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Наряд">
 </head>
-<body>
+<body data-active-section="<%= activeSection %>">
   <header class="top-bar">
     <div class="top-bar__brand">ЦифровойНаряд</div>
     <button class="top-bar__toggle" id="sidebarToggle" type="button" aria-label="Открыть меню">☰</button>
@@ -26,11 +26,21 @@
 
   <div class="sidebar__overlay" id="sidebarOverlay"></div>
   <aside class="sidebar" id="sidebar">
-    <div class="sidebar__brand">ЦифровойНаряд</div>
-    <nav class="sidebar__nav" id="sidebarNav"></nav>
-    <div class="sidebar__footer">
-      <button onclick="logout()" class="btn btn--sm btn--full">Выйти</button>
+    <div class="sidebar__brand">
+      <a id="sidebarBrand" href="/admin" class="sidebar__brand-link">
+        <img src="/icons/logo.png" alt="Логотип" class="sidebar__brand-img">
+        <span class="sidebar__brand-text">ЦифровойНаряд</span>
+      </a>
     </div>
+    <nav class="sidebar__nav" id="sidebarNav"></nav>
+  <div class="sidebar__footer">
+    <div id="sidebarRoleSwitch" class="sidebar__role-switch"></div>
+    <div class="sidebar__profile">
+      <div class="sidebar__profile-name" id="sidebarProfileName"></div>
+      <div class="sidebar__profile-role" id="sidebarProfileRole"></div>
+    </div>
+    <button onclick="logout()" class="btn btn--sm btn--full">Выйти</button>
+  </div>
   </aside>
 
   <script src="/api.js"></script>

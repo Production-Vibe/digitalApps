@@ -1,70 +1,75 @@
-<section id="panel-employees">
+<!-- Модуль: Сотрудники -->
+<section id="module-employees" class="module">
   <div class="page-header">
-    <h1>Администрирование сотрудников</h1>
+    <h1>Сотрудники</h1>
     <button onclick="loadEmployees()" class="btn btn--primary">Обновить</button>
   </div>
+  <div class="sub-tabs">
+    <button type="button" class="sub-tab sub-tab--active" data-module="employees" data-sub="employees" onclick="openSub('employees','employees')">Активные сотрудники</button>
+    <button type="button" class="sub-tab" data-module="employees" data-sub="applications" onclick="openSub('employees','applications')">Заявки на регистрацию</button>
+  </div>
 
-  <section class="panel">
-    <h2>Новый сотрудник</h2>
-    <form id="createForm" class="form-grid">
-      <div class="form-group">
-        <label for="newFullName">ФИО</label>
-        <input type="text" id="newFullName" required placeholder="Иванов И. И.">
-      </div>
-      <div class="form-group">
-        <label for="newLogin">Логин</label>
-        <input type="text" id="newLogin" required autocomplete="off">
-      </div>
-      <div class="form-group">
-        <label for="newRole">Роль</label>
-        <select id="newRole" class="input">
-          <option value="operator">Оператор</option>
-          <option value="shift">Начальник смены</option>
-          <option value="otk">ОТК</option>
-          <option value="master">Начальник цеха</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label for="newPassword">Пароль</label>
-        <input type="text" id="newPassword" required autocomplete="off" placeholder="минимум 6 символов">
-      </div>
-      <div class="form-group form-group--inline">
-        <button type="submit" class="btn btn--primary">Добавить сотрудника</button>
-      </div>
-    </form>
-  </section>
+  <div id="sub-employees" class="sub-panel">
+    <section class="panel">
+      <h2>Новый сотрудник</h2>
+      <form id="createForm" class="form-grid">
+        <div class="form-group">
+          <label for="newFullName">ФИО</label>
+          <input type="text" id="newFullName" required placeholder="Иванов И. И.">
+        </div>
+        <div class="form-group">
+          <label for="newLogin">Логин</label>
+          <input type="text" id="newLogin" required autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label for="newRole">Роль</label>
+          <select id="newRole" class="input">
+            <option value="operator">Оператор</option>
+            <option value="shift">Начальник смены</option>
+            <option value="otk">ОТК</option>
+            <option value="master">Начальник цеха</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="newPassword">Пароль</label>
+          <input type="text" id="newPassword" required autocomplete="off" placeholder="минимум 6 символов">
+        </div>
+        <div class="form-group form-group--inline">
+          <button type="submit" class="btn btn--primary">Добавить сотрудника</button>
+        </div>
+      </form>
+    </section>
+    <section class="panel">
+      <h2>Сотрудники</h2>
+      <div id="employeesSection"><p class="muted">Загрузка...</p></div>
+    </section>
+  </div>
 
-  <section class="panel">
-    <h2>Сотрудники</h2>
-    <div id="employeesSection"><p class="muted">Загрузка...</p></div>
-  </section>
+  <div id="sub-applications" class="sub-panel" hidden>
+    <section class="panel">
+      <h2>Ожидают активации</h2>
+      <div id="applicationsSection"><p class="muted">Загрузка...</p></div>
+    </section>
+  </div>
 </section>
 
-<section id="panel-applications" hidden>
+<!-- Модуль: НСИ -->
+<section id="module-nsi" class="module" hidden>
   <div class="page-header">
-    <h1>Заявки на регистрацию</h1>
-    <button onclick="loadApplications()" class="btn btn--primary">Обновить</button>
+    <h1>НСИ</h1>
+    <button onclick="window.__CM_RELOAD && window.__CM_RELOAD(); window.__DICT_RELOAD && window.__DICT_RELOAD();" class="btn btn--primary">Обновить</button>
   </div>
-  <section class="panel">
-    <h2>Ожидают активации</h2>
-    <div id="applicationsSection"><p class="muted">Загрузка...</p></div>
-  </section>
-</section>
+  <div class="sub-tabs">
+    <button type="button" class="sub-tab sub-tab--active" data-module="nsi" data-sub="catalog" onclick="openSub('nsi','catalog')">Дерево номенклатуры</button>
+    <button type="button" class="sub-tab" data-module="nsi" data-sub="dicts" onclick="openSub('nsi','dicts')">Справочники значений</button>
+  </div>
 
-<section id="panel-catalog" hidden>
-  <div class="page-header">
-    <h1>Номенклатура</h1>
-    <button onclick="window.__CM_RELOAD && window.__CM_RELOAD()" class="btn btn--primary">Обновить</button>
+  <div id="sub-catalog" class="sub-panel">
+    <div id="adminCatalogManager"></div>
   </div>
-  <div id="adminCatalogManager"></div>
-</section>
-
-<section id="panel-dicts" hidden>
-  <div class="page-header">
-    <h1>Справочники</h1>
-    <button onclick="window.__DICT_RELOAD && window.__DICT_RELOAD()" class="btn btn--primary">Обновить</button>
+  <div id="sub-dicts" class="sub-panel" hidden>
+    <div id="adminDictManager"></div>
   </div>
-  <div id="adminDictManager"></div>
 </section>
 
 <script src="/catalog-manager.js"></script>
@@ -74,42 +79,43 @@
     var u = await initSession();
     if (!u) return;
     if (u.role !== 'admin') { location.href = '/'; return; }
-    var nameEl = document.querySelector('.user-full-name');
-    var roleEl = document.querySelector('.user-role');
-    if (nameEl) nameEl.textContent = u.fullName;
-    if (roleEl) roleEl.textContent = ' (' + u.role + ')';
     initNotifications();
     initPush();
     initSidebar();
-    loadEmployees();
+    openModule('employees');
   })();
 
   var ROLE_LABELS = { admin: 'Администратор', master: 'Начальник цеха', shift: 'Начальник смены', operator: 'Оператор', otk: 'ОТК' };
 
-  function switchPanel(name) {
-    document.querySelectorAll('.top-bar__nav .tab-btn').forEach(function (b) {
-      b.classList.toggle('active', b.getAttribute('data-panel') === name);
+  function openModule(name) {
+    document.querySelectorAll('.module').forEach(function(m) {
+      m.hidden = m.id !== 'module-' + name;
     });
-    var emp = document.getElementById('panel-employees');
-    var cat = document.getElementById('panel-catalog');
-    var dicts = document.getElementById('panel-dicts');
-    var bom = document.getElementById('panel-bom');
-    var app = document.getElementById('panel-applications');
-    if (emp) emp.hidden = name !== 'employees';
-    if (cat) cat.hidden = name !== 'catalog';
-    if (dicts) dicts.hidden = name !== 'dicts';
-    if (bom) bom.hidden = name !== 'bom';
-    if (app) app.hidden = name !== 'applications';
-    if (name === 'applications') { loadApplications(); }
-    if (name === 'catalog' && !window.__catalogManagerAdminMounted) {
+    openSub(name, name === 'employees' ? 'employees' : 'catalog');
+  }
+
+  function openSub(module, sub) {
+    document.querySelectorAll('.module').forEach(function(m) {
+      if (m.id === 'module-' + module) {
+        m.querySelectorAll('.sub-panel').forEach(function(p) { p.hidden = true; });
+      }
+    });
+    var el = document.getElementById('sub-' + sub);
+    if (el) el.hidden = false;
+    document.querySelectorAll('.sub-tab').forEach(function(b) {
+      b.classList.toggle('sub-tab--active', b.dataset.module === module && b.dataset.sub === sub);
+    });
+    if (sub === 'applications') { loadApplications(); }
+    if (sub === 'catalog' && !window.__catalogManagerAdminMounted) {
       CatalogManager.mount(document.getElementById('adminCatalogManager'), { showMetrics: false });
       window.__catalogManagerAdminMounted = true;
     }
-    if (name === 'dicts' && !window.__dictManagerMounted) {
+    if (sub === 'dicts' && !window.__dictManagerMounted) {
       DictManager.mount(document.getElementById('adminDictManager'));
       window.__dictManagerMounted = true;
     }
   }
+
   window.__DICT_RELOAD = function () {
   };
   window.__CM_RELOAD = function () {

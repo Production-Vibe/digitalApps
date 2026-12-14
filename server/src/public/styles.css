@@ -764,6 +764,40 @@ details summary strong { color: var(--ink-2); }
   .chart-box { height: 220px; }
 }
 
+/* ========== Модули админки: подвкладки ========== */
+.module { display: none; }
+.module:not([hidden]) { display: block; }
+
+.sub-tabs {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 1rem;
+  overflow-x: auto;
+}
+.sub-tab {
+  flex: none;
+  padding: 0.55rem 0.95rem;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.sub-tab:hover { background: var(--surface); color: var(--text); }
+.sub-tab--active {
+  background: var(--surface);
+  color: var(--ink-2);
+  border-bottom-color: var(--accent);
+}
+.sub-tab + .sub-tab--active { margin-left: 0; }
+
+.sub-panel { margin-bottom: 1rem; }
+
 /* ========== Sidebar ========== */
 .sidebar {
   position: fixed;
@@ -783,11 +817,58 @@ details summary strong { color: var(--ink-2); }
 .sidebar--open { transform: translateX(0); }
 
 .sidebar__brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   padding: 0.85rem 1.25rem;
   font-weight: 700;
   font-size: 1.05rem;
   color: #f8fafc;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  text-decoration: none;
+}
+.sidebar__brand-link {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #f8fafc;
+  text-decoration: none;
+  width: 100%;
+}
+.sidebar__brand-link:hover { color: #fff; }
+.sidebar__brand-img {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  flex: none;
+  display: block;
+}
+.sidebar__brand-text {
+  white-space: nowrap;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: #f8fafc;
+}
+
+.sidebar__role-switch { margin-bottom: 0.6rem; }
+.sidebar__role-label {
+  display: block;
+  font-size: 0.72rem;
+  color: #94a3b8;
+  margin-bottom: 0.3rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.sidebar__profile { margin-bottom: 0.5rem; }
+.sidebar__profile-name {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: #f8fafc;
+}
+.sidebar__profile-role {
+  font-size: 0.78rem;
+  color: #94a3b8;
 }
 
 .sidebar__nav {
@@ -848,7 +929,7 @@ details summary strong { color: var(--ink-2); }
 }
 .top-bar__toggle:hover { background: rgba(255, 255, 255, 0.1); }
 
-@media (min-width: 901px) {
+@media (min-width: 641px) {
   .sidebar { transform: none !important; }
   .sidebar__overlay { display: none !important; }
   .top-bar__toggle { display: none !important; }
@@ -856,7 +937,7 @@ details summary strong { color: var(--ink-2); }
   .container { margin: 1.75rem auto 1.75rem 270px; }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 640px) {
   .top-bar__toggle { display: flex; }
   .container { margin-left: 0; }
 }
