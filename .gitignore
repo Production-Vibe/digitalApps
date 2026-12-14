@@ -1,6 +1,9 @@
 # Playwright MCP artifacts (snapshots/console logs).
 .playwright-mcp/
 
+# skills LICENSE.
+.agents
+
 # Артефакты оркестрационных тулов opencode (логи падающих задач и т.п.).
 .artifacts/
 
@@ -21,6 +24,9 @@
 .opencode/logs/
 .opencode/handoff/
 .opencode/session/
+
+# Runtime-состояние рабочего контура vscode
+.vscode/settings.json
 
 # Драйвер цикла session-loop: логи, машинное состояние, песочница -Dry
 # (сам скрипт .opencode/loop/ralph-loop.ps1 трекается).
