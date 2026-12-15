@@ -14,6 +14,8 @@
   - `styles.css`: стили `.tab-bar`/`.tab-btn`.
   - `docs/reports/2026-12-15-ui-order.md` — план/отчёт этапа.
   - `npm run build` + `npm run check` — exit 0.
+  - Деплой на стенд `digital_narad` выполнен (`docker compose up -d --build`): пересобран `server-app-1` с коммитами `9bc92de`/`840c469`. `GET /health` → `{status:'ok', db:'connected'}`.
+  - Фикс: убран дублирующий бренд `top-bar__brand` из верхней панели (`layout.ejs`) — логотип остался только в сайдбаре; добавлен `?v=2` к стилям против кэша браузера. Пересобран `server-app-1`, `GET /health` → `{status:'ok', db:'connected'}`.
 
 - **09.12.2026 — Рефакторинг модуля сотрудников.** Разделена регистрация, активные сотрудники и заявки на регистрацию.
   - Новая модель `EmployeeApplication` (миграция `20261209120000_add_employee_applications`): заявки на регистрацию со статусом pending/approved/rejected, уникальный логин, хеш пароля, поля обработки.
