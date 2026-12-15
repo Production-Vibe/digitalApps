@@ -75,15 +75,9 @@
 <script src="/catalog-manager.js"></script>
 <script src="/dict-manager.js"></script>
 <script>
-  (async function() {
-    var u = await initSession();
-    if (!u) return;
-    if (u.role !== 'admin') { location.href = '/'; return; }
-    initNotifications();
-    initPush();
-    initSidebar();
+  initRolePage(['admin'], async function(u) {
     openModule('employees');
-  })();
+  });
 
   var ROLE_LABELS = { admin: 'Администратор', master: 'Начальник цеха', shift: 'Начальник смены', operator: 'Оператор', otk: 'ОТК' };
 
@@ -105,6 +99,7 @@
     document.querySelectorAll('.sub-tab').forEach(function(b) {
       b.classList.toggle('sub-tab--active', b.dataset.module === module && b.dataset.sub === sub);
     });
+    if (sub === 'employees') { loadEmployees(); }
     if (sub === 'applications') { loadApplications(); }
     if (sub === 'catalog' && !window.__catalogManagerAdminMounted) {
       CatalogManager.mount(document.getElementById('adminCatalogManager'), { showMetrics: false });
@@ -117,6 +112,12 @@
   }
 
   window.__DICT_RELOAD = function () {
+    if (window.__dictManagerMounted) {
+      DictManager.reload();
+    } else {
+      DictManager.mount(document.getElementById('adminDictManager'));
+      window.__dictManagerMounted = true;
+    }
   };
   window.__CM_RELOAD = function () {
     var el = document.getElementById('adminCatalogManager');

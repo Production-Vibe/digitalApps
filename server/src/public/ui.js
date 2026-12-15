@@ -165,3 +165,31 @@ function initNotifications() {
   if (timer) clearInterval(timer);
   timer = setInterval(poll, 15000);
 }
+
+/**
+ * Единая инициализация ролевой страницы.
+ * - восстанавливает сессию (/api/session)
+ * - проверяет роль (admin проходит всегда)
+ * - записывает ФИО/роль в топ-бар
+ * - запускает уведомления, push, сайдбар
+ * - вызывает onReady(user) с уникальной логикой страницы
+ */
+async function initRolePage(allowedRoles, onReady) {
+  var u = await initSession();
+  if (!u) return null;
+  if (u.role !== 'admin' && allowedRoles.indexOf(u.role) === -1) {
+    location.href = '/';
+    return null;
+  }
+  var nameEl = document.querySelector('.user-full-name');
+  var roleEl = document.querySelector('.user-role');
+  if (nameEl) nameEl.textContent = u.fullName || u.login;
+  if (roleEl) roleEl.textContent = ' (' + u.role + ')';
+  initNotifications();
+  initPush();
+  initSidebar();
+  if (typeof onReady === 'function') {
+    await onReady(u);
+  }
+  return u;
+}

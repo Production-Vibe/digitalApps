@@ -131,6 +131,39 @@ body {
 }
 .top-bar .btn--sm:hover { background: rgba(255,255,255,.1); color: #fff; }
 
+/* ---------- Табы навигации секций ---------- */
+.tab-bar {
+  display: flex;
+  gap: 0.25rem;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 0.3rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.tab-btn {
+  flex: none;
+  padding: 0.45rem 0.9rem;
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background .15s, color .15s;
+}
+.tab-btn:hover { background: var(--surface); color: var(--text); }
+.tab-btn.active {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: var(--shadow);
+}
+
 .notif { position: relative; }
 .notif__bell { position: relative; }
 #notifBadge { margin-left: 0.5rem; }

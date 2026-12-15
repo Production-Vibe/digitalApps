@@ -1,3 +1,10 @@
+<div class="tab-bar">
+  <button type="button" class="tab-btn active" data-tab="svodka">Сводка</button>
+  <button type="button" class="tab-btn" data-tab="plan">Планирование</button>
+  <button type="button" class="tab-btn" data-tab="nomenclatura">Номенклатура</button>
+  <button type="button" class="tab-btn" data-tab="otchety">Отчёты</button>
+</div>
+
 <section id="tab-svodka" class="tab-panel">
   <div class="page-header">
     <h1>Сводка по цеху</h1>
@@ -77,22 +84,12 @@
 <script src="/catalog-manager.js"></script>
 <script src="/vendor/chart.umd.min.js"></script>
 <script>
-  (async function() {
-    var u = await initSession();
-    if (!u) return;
-    if (u.role !== 'master' && u.role !== 'admin') { location.href = '/'; return; }
-    var nameEl = document.querySelector('.user-full-name');
-    var roleEl = document.querySelector('.user-role');
-    if (nameEl) nameEl.textContent = u.fullName;
-    if (roleEl) roleEl.textContent = ' (' + u.role + ')';
-    initNotifications();
-    initPush();
-    initSidebar();
+  initRolePage(['master'], async function(u) {
     defaultPeriod();
     switchTab('svodka');
     loadAll();
     loadDashboard();
-  })();
+  });
 
   var selectedCatalogItem = null;
   var searchTimer = null;
