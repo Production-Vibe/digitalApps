@@ -49,10 +49,6 @@ function initSidebar() {
   }
 
   if (user) {
-    var topName = document.querySelector('.user-full-name');
-    var topRole = document.querySelector('.user-role');
-    if (topName) topName.textContent = user.fullName || user.login;
-    if (topRole) topRole.textContent = '(' + (ROLE_LABELS[role] || role) + ')';
     if (profileName) profileName.textContent = user.fullName || user.login;
     if (profileRole) profileRole.textContent = ROLE_LABELS[role] || role;
   }

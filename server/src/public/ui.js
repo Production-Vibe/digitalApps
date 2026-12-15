@@ -59,17 +59,18 @@ function resetCharts() {
 }
 
 function initNotifications() {
-  var userBar = document.querySelector('.top-bar__user');
-  if (!userBar) return;
+  var notifContainer = document.getElementById('sidebarNotifications');
+  if (!notifContainer) return;
 
   var bell = document.createElement('div');
   bell.className = 'notif';
-  bell.innerHTML = '<button type="button" class="btn btn--sm notif__bell" onclick="toggleNotif(event)">' +
-    'Уведомления<span class="badge-scope">' +
+  bell.innerHTML = '<button type="button" class="btn btn--sm notif__bell notif__bell--sidebar" onclick="toggleNotif(event)" aria-label="Уведомления">' +
+    '🔔' +
+    '<span class="badge-scope">' +
     '<span id="notifBadge" class="badge badge--error" style="display:none">0</span>' +
     '</span></button>' +
     '<div id="notifPanel" class="notif__panel" style="display:none"></div>';
-  userBar.insertBefore(bell, userBar.firstChild);
+  notifContainer.appendChild(bell);
 
   var lastUnread = -1;
   var timer = null;
@@ -125,12 +126,18 @@ function initNotifications() {
 
   function open() {
     var panel = document.getElementById('notifPanel');
+    var bellEl = document.querySelector('.notif__bell');
     if (panel.style.display === 'block') {
       panel.style.display = 'none';
       return;
     }
     renderNotifPanel(panel, []);
     poll();
+    if (bellEl) {
+      var rect = bellEl.getBoundingClientRect();
+      panel.style.left = (rect.right + 8) + 'px';
+      panel.style.top = rect.top + 'px';
+    }
     panel.style.display = 'block';
     api('/api/notifications/my').then(function(data) {
       renderNotifPanel(panel, data.notifications || []);
@@ -157,7 +164,7 @@ function initNotifications() {
   window.reloadNotifPanel = function () { poll(); };
   document.addEventListener('click', function(e) {
     var panel = document.getElementById('notifPanel');
-    var bellEl = document.querySelector('.notif');
+    var bellEl = document.querySelector('.notif__bell');
     if (panel && bellEl && !bellEl.contains(e.target)) panel.style.display = 'none';
   });
 
@@ -170,7 +177,7 @@ function initNotifications() {
  * Единая инициализация ролевой страницы.
  * - восстанавливает сессию (/api/session)
  * - проверяет роль (admin проходит всегда)
- * - записывает ФИО/роль в топ-бар
+ * - записывает ФИО/роль в профиль сайдбара
  * - запускает уведомления, push, сайдбар
  * - вызывает onReady(user) с уникальной логикой страницы
  */
@@ -181,10 +188,6 @@ async function initRolePage(allowedRoles, onReady) {
     location.href = '/';
     return null;
   }
-  var nameEl = document.querySelector('.user-full-name');
-  var roleEl = document.querySelector('.user-role');
-  if (nameEl) nameEl.textContent = u.fullName || u.login;
-  if (roleEl) roleEl.textContent = ' (' + u.role + ')';
   initNotifications();
   initPush();
   initSidebar();

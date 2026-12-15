@@ -19,10 +19,7 @@
 <body data-active-section="<%= activeSection %>">
   <header class="top-bar">
     <button class="top-bar__toggle" id="sidebarToggle" type="button" aria-label="Открыть меню">☰</button>
-    <div class="top-bar__user">
-      <span class="user-full-name"></span><span class="user-role"></span>
-      <button onclick="logout()" class="btn btn--sm">Выйти</button>
-    </div>
+    <div class="top-bar__title"><%= typeof title !== 'undefined' ? title : 'ЦифровойНаряд' %></div>
   </header>
 
   <div class="sidebar__overlay" id="sidebarOverlay"></div>
@@ -34,14 +31,15 @@
       </a>
     </div>
     <nav class="sidebar__nav" id="sidebarNav"></nav>
-  <div class="sidebar__footer">
-    <div id="sidebarRoleSwitch" class="sidebar__role-switch"></div>
-    <div class="sidebar__profile">
-      <div class="sidebar__profile-name" id="sidebarProfileName"></div>
-      <div class="sidebar__profile-role" id="sidebarProfileRole"></div>
+    <div class="sidebar__notifications" id="sidebarNotifications"></div>
+    <div class="sidebar__footer">
+      <div id="sidebarRoleSwitch" class="sidebar__role-switch"></div>
+      <div class="sidebar__profile">
+        <div class="sidebar__profile-name" id="sidebarProfileName"></div>
+        <div class="sidebar__profile-role" id="sidebarProfileRole"></div>
+      </div>
+      <button onclick="logout()" class="btn btn--sm btn--full">Выйти</button>
     </div>
-    <button onclick="logout()" class="btn btn--sm btn--full">Выйти</button>
-  </div>
   </aside>
 
   <script src="/api.js?v=2"></script>

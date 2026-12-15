@@ -114,22 +114,13 @@ body {
   font-weight: 600;
 }
 
-.top-bar__user {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  font-size: 0.85rem;
-  color: var(--topbar-link);
-  white-space: nowrap;
+.top-bar__title {
+  flex: 1;
+  font-weight: 600;
+  font-size: 1rem;
+  color: #f8fafc;
+  letter-spacing: 0.01em;
 }
-
-.top-bar .btn--sm {
-  background: transparent;
-  color: var(--topbar-link);
-  border: 1px solid rgba(255,255,255,.22);
-}
-.top-bar .btn--sm:hover { background: rgba(255,255,255,.1); color: #fff; }
 
 /* ---------- Табы навигации секций ---------- */
 .tab-bar {
@@ -166,11 +157,26 @@ body {
 
 .notif { position: relative; }
 .notif__bell { position: relative; }
+.notif__bell--sidebar {
+  background: none;
+  border: none;
+  padding: 0.45rem 0.6rem;
+  color: #f8fafc;
+  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: 100%;
+  justify-content: space-between;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.notif__bell--sidebar:hover { background: rgba(255,255,255,0.06); }
 #notifBadge { margin-left: 0.5rem; }
 .notif__panel {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 8px);
+  position: fixed;
+  left: 0;
+  top: 0;
   width: 320px;
   max-height: 60vh;
   overflow: auto;
@@ -910,6 +916,11 @@ details summary strong { color: var(--ink-2); }
   padding: 0.75rem 0;
   overflow-y: auto;
   flex: 1;
+}
+
+.sidebar__notifications {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 .sidebar__link {
