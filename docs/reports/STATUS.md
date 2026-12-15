@@ -5,6 +5,16 @@
 
 ## В работе
 
+- **15.12.2026 — Приведение UI в порядок.** (ветка `feat/ui-rework`, коммит `9bc92de`)
+  - `master-app.ejs`: добавлена панель табов навигации (Сводка / Планирование / Номенклатура / Отчёты) с подсветкой активной секции; ранее доступна была только «Сводка».
+  - `ui.js`: вынесена общая инициализация ролевой страницы `initRolePage(allowedRoles, onReady)` — сессия, роль-guard (admin проходит всегда), запись ФИО/роль, запуск `initNotifications/Push/Sidebar`.
+  - Все 5 ролевых вью (`master-app`, `shift-app`, `operator`, `otk-app`, `admin`): убран дублирующий блок инициализации, переход на `initRolePage`.
+  - `layout.ejs`: удалён пустой `<nav class="top-bar__nav">`.
+  - `admin.ejs`: `__DICT_RELOAD` теперь перезагружает `dict-manager` (кнопка «Обновить» в модуле НСИ); подгрузка списка сотрудников при открытии вклада «Активные сотрудники» (ранее висело в working tree).
+  - `styles.css`: стили `.tab-bar`/`.tab-btn`.
+  - `docs/reports/2026-12-15-ui-order.md` — план/отчёт этапа.
+  - `npm run build` + `npm run check` — exit 0.
+
 - **09.12.2026 — Рефакторинг модуля сотрудников.** Разделена регистрация, активные сотрудники и заявки на регистрацию.
   - Новая модель `EmployeeApplication` (миграция `20261209120000_add_employee_applications`): заявки на регистрацию со статусом pending/approved/rejected, уникальный логин, хеш пароля, поля обработки.
   - `server/src/lib/employees.ts` — глубокий модуль бизнес-логики: `createApplication`, `listApplications`, `approveApplication`, `rejectApplication`, `setEmployeeActive`, `listActiveEmployees`, `validateLoginUnique`.
