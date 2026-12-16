@@ -37,7 +37,7 @@ function statCards(elId, counts, labels) {
 }
 
 function chartBoxHtml(canvasId, title) {
-  return '<div class="panel"><h3>' + escHtml(title) + '</h3>' +
+  return '<div class="panel fade-in"><h3>' + escHtml(title) + '</h3>' +
     '<div class="chart-box"><canvas id="' + canvasId + '"></canvas></div></div>';
 }
 
