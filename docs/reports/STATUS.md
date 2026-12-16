@@ -12,7 +12,7 @@
   - `master-app.ejs`: вкладки без `hidden`, разделы `.section-divider`, панели с классом `fade-in`, кнопки `btn--ghost` вместо `btn--primary`.
   - `ui.js`: `chartBoxHtml` с классом `fade-in`.
   - `npm run build` + `npm run check` — exit 0. Коммиты `53f0844`, `23b6909` (fix: кнопка выхода скрыта при свёртке сайдбара, кнопка развернуть выделена обводкой).
-  - Деплой на стенд `digital_narad` выполнен (`docker compose up -d --build`): пересобран `server-app-1` с коммитом `53f0844`. `GET /health` → `{status:'ok', db:'connected'}`.
+  - Деплой на стенд `digital_narad` выполнен (`docker compose up -d --build`): пересобран `server-app-1` с коммитами `53f0844`/`23b6909`. `GET /health` → `{status:'ok', db:'connected'}`.
 
 - **15.12.2026 — Приведение UI в порядок.** (ветка `feat/ui-rework`, коммит `9bc92de`)
   - `master-app.ejs`: добавлена панель табов навигации (Сводка / Планирование / Номенклатура / Отчёты) с подсветкой активной секции; ранее доступна была только «Сводка».
