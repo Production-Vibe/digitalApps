@@ -23,33 +23,34 @@
   </header>
 
   <div class="sidebar__overlay" id="sidebarOverlay"></div>
-  <aside class="sidebar" id="sidebar">
-    <div class="sidebar__brand">
-      <a id="sidebarBrand" href="/admin" class="sidebar__brand-link">
-        <img src="/icons/logo.png" alt="Логотип" class="sidebar__brand-img">
-        <span class="sidebar__brand-text">ЦифровойНаряд</span>
-      </a>
+  <div class="layout-body">
+    <div class="layout-inner">
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar__brand">
+          <a id="sidebarBrand" href="/admin" class="sidebar__brand-link">
+            <img src="/icons/logo.png" alt="Логотип" class="sidebar__brand-img">
+            <span class="sidebar__brand-text">ЦифровойНаряд</span>
+          </a>
+        </div>
+        <nav class="sidebar__nav" id="sidebarNav"></nav>
+        <div class="sidebar__notifications" id="sidebarNotifications"></div>
+        <div class="sidebar__footer">
+          <div id="sidebarRoleSwitch" class="sidebar__role-switch"></div>
+          <div class="sidebar__profile">
+            <div class="sidebar__profile-name" id="sidebarProfileName"></div>
+            <div class="sidebar__profile-role" id="sidebarProfileRole"></div>
+          </div>
+          <button class="btn btn--sm btn--ghost sidebar-collapse-btn" id="sidebarCollapse" title="Свернуть" aria-label="Свернуть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="20" y1="12" x2="4" y2="12"/></svg><span class="sidebar__label">Свернуть</span></button>
+          <button class="btn btn--sm btn--ghost" id="sidebarLogout" title="Выйти" aria-label="Выйти" onclick="logout()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span class="sidebar__label">Выйти</span></button>
+        </div>
+      </aside>
+
+      <main class="container">
+        <%- body %>
+      </main>
     </div>
-    <nav class="sidebar__nav" id="sidebarNav"></nav>
-    <div class="sidebar__notifications" id="sidebarNotifications"></div>
-    <div class="sidebar__footer">
-      <div id="sidebarRoleSwitch" class="sidebar__role-switch"></div>
-      <div class="sidebar__profile">
-        <div class="sidebar__profile-name" id="sidebarProfileName"></div>
-        <div class="sidebar__profile-role" id="sidebarProfileRole"></div>
-      </div>
-      <button class="btn btn--sm btn--ghost sidebar-collapse-btn" id="sidebarCollapse" title="Свернуть" aria-label="Свернуть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="20" y1="12" x2="4" y2="12"/></svg><span class="sidebar__label">Свернуть</span></button>
-      <button class="btn btn--sm btn--ghost" id="sidebarLogout" title="Выйти" aria-label="Выйти" onclick="logout()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span class="sidebar__label">Выйти</span></button>
-    </div>
-  </aside>
+  </div>
 
   <script src="/api.js?v=2"></script>
-  <script src="/ui.js?v=2"></script>
-  <script src="/sidebar.js?v=2"></script>
-  <script src="/push-init.js?v=2"></script>
-
-  <main class="container">
-    <%- body %>
-  </main>
 </body>
 </html>

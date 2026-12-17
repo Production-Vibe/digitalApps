@@ -102,13 +102,11 @@ function initSidebar() {
     var icon = btnCollapse && btnCollapse.querySelector('svg');
     if (collapsed) {
       sidebar.classList.add('sidebar--collapsed');
-      document.body.classList.add('sidebar--collapsed');
       if (icon) icon.innerHTML = '<polyline points="9 18 15 12 9 6"/><path d="M21 12H3"/>';
       if (btnCollapse) { btnCollapse.title = 'Развернуть'; btnCollapse.setAttribute('aria-label', 'Развернуть'); }
       localStorage.setItem(COLLAPSE_KEY, '1');
     } else {
       sidebar.classList.remove('sidebar--collapsed');
-      document.body.classList.remove('sidebar--collapsed');
       if (icon) icon.innerHTML = '<line x1="20" y1="12" x2="4" y2="12"/>';
       if (btnCollapse) { btnCollapse.title = 'Свернуть'; btnCollapse.setAttribute('aria-label', 'Свернуть'); }
       localStorage.setItem(COLLAPSE_KEY, '0');
@@ -137,7 +135,6 @@ function initSidebar() {
       var isOpen = sidebar.classList.contains('sidebar--open');
       setOpen(!isOpen);
       sidebar.classList.remove('sidebar--collapsed');
-      document.body.classList.remove('sidebar--collapsed');
       if (btnCollapse) {
         var icon = btnCollapse.querySelector('svg');
         if (icon) icon.innerHTML = '<line x1="20" y1="12" x2="4" y2="12"/>';
@@ -155,9 +152,6 @@ function initSidebar() {
       var a = e.target.closest ? e.target.closest('.sidebar__link') : null;
       if (a) {
         setOpen(false);
-        if (sidebar.classList.contains('sidebar--collapsed')) {
-          setCollapsed(false);
-        }
       }
     });
   }

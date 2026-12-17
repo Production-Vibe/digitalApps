@@ -839,9 +839,25 @@ details summary strong { color: var(--ink-2); }
 
 .sub-panel { margin-bottom: 1rem; }
 
+/* ---------- Flex layout: сайдбар + контент ---------- */
+.layout-body{
+  display:flex;
+  flex-direction:column;
+  min-height:100vh;
+  margin-top:72px;
+}
+.layout-inner{
+  display:flex;
+  flex:1;
+}
+.container{
+  flex:1;
+  margin:1.75rem 1.5rem 1.75rem 1.5rem;
+}
+
 /* ========== Sidebar ========== */
 .sidebar {
-  position: fixed;
+  position: relative;
   top: 0;
   left: 0;
   bottom: 0;
@@ -852,28 +868,26 @@ details summary strong { color: var(--ink-2); }
   z-index: 60;
   display: flex;
   flex-direction: column;
-  transform: translateX(-100%);
-  transition: transform 0.22s ease;
+  flex-shrink: 0;
+  transition: width 0.22s ease;
 }
 .sidebar--open { transform: translateX(0); }
 
-.sidebar--collapsed { width: 72px; transition: width 0.22s ease; }
-.sidebar--collapsed .sidebar__brand-text,
-.sidebar--collapsed .sidebar__label,
-.sidebar--collapsed .sidebar__profile-name,
-.sidebar--collapsed .sidebar__profile-role { display: none; }
-.sidebar--collapsed .sidebar__link { justify-content: center; padding: 0.65rem 0.25rem; }
-.sidebar--collapsed .sidebar__icon { margin: 0 auto; }
-.sidebar--collapsed .sidebar__brand { justify-content: center; padding: 1rem 0.75rem; }
-.sidebar--collapsed .sidebar__brand-img { margin: 0 auto; }
-.sidebar--collapsed .sidebar__footer { padding: 0.75rem 0.25rem; display: flex; flex-direction: column; gap: 0.5rem; }
-.sidebar--collapsed .sidebar__profile { display: none; }
-.sidebar--collapsed .sidebar__link:hover { background: rgba(255,255,255,0.08); color: #fff; }
-.sidebar--collapsed .sidebar__link--active { background: rgba(0,122,255,0.16); color: #fff; border-left-color: #007AFF; }
-.sidebar--collapsed .sidebar-collapse-btn svg,
-.sidebar--collapsed .sidebar-collapse-btn .sidebar__label { display: none; }
-.sidebar--collapsed .sidebar-collapse-btn { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; padding: 0; background: #fff; color: #000; border: none; border-radius: var(--radius-sm); }
-.sidebar--collapsed #sidebarLogout { display: none; }
+.sidebar--collapsed { width: 72px; }
+.sidebar--collapsed .sidebar__brand-text,.sidebar--collapsed .sidebar__label,.sidebar--collapsed .sidebar__profile-name,.sidebar--collapsed .sidebar__profile-role{display:none}
+.sidebar--collapsed .sidebar-collapse-btn svg,.sidebar--collapsed .sidebar-collapse-btn .sidebar__label{display:none}
+.sidebar--collapsed .sidebar-collapse-btn{width:48px;height:40px;display:flex;align-items:center;justify-content:center;padding:0;background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);box-shadow:0 4px 12px rgba(0,122,255,0.4);margin:0 auto 0.5rem auto}
+.sidebar--collapsed .sidebar-collapse-btn svg{width:20px;height:20px;stroke-width:2.5}
+.sidebar--collapsed .sidebar__footer{display:flex;flex-direction:column;gap:0.5rem;align-items:center;padding:0.75rem 0.25rem}
+.sidebar--collapsed #sidebarLogout{display:none}
+.sidebar--collapsed .sidebar__footer button:not(#sidebarCollapse){display:none}
+.sidebar--collapsed .sidebar__link{justify-content:center;padding:0.65rem 0.25rem}
+.sidebar--collapsed .sidebar__icon{margin:0 auto}
+.sidebar--collapsed .sidebar__brand{justify-content:center;padding:1rem 0.75rem}
+.sidebar--collapsed .sidebar__brand-img{margin:0 auto}
+.sidebar--collapsed .sidebar__profile{display:none}
+.sidebar--collapsed .sidebar__link:hover{background:rgba(255,255,255,0.08);color:#fff}
+.sidebar--collapsed .sidebar__link--active{background:rgba(0,122,255,0.16);color:#fff;border-left-color:#007AFF}
 
 .sidebar__brand {
   display: flex;
@@ -1001,16 +1015,15 @@ details summary strong { color: var(--ink-2); }
 .top-bar__toggle:hover { background: var(--surface-elevated); }
 
 @media (min-width: 641px) {
-  .sidebar { transform: none !important; }
   .sidebar__overlay { display: none !important; }
   .top-bar__toggle { display: none !important; }
-  .top-bar { left: 260px; transition: left 0.22s ease; }
-  .container { margin: 1.75rem 0 1.75rem 270px; transition: margin-left 0.22s ease; }
 }
-html body.sidebar--collapsed .top-bar { left: 72px; right: 0; }
-html body.sidebar--collapsed .container { margin-left: 82px; }
 
 @media (max-width: 640px) {
   .top-bar__toggle { display: flex; }
-  .container { margin-left: 0; }
+  .sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: 260px; transform: translateX(-100%); transition: transform 0.22s ease; }
+  .sidebar--open { transform: translateX(0); }
+  .layout-inner { flex-direction: column; }
+  .container { margin: 0; }
+}
 }
