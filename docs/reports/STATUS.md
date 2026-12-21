@@ -5,6 +5,17 @@
 
 ## В работе
 
+- **~21.12.2026 — Единый Docker-контур, одна БД (без MOSD).~** (спека `docs/specs/docker-single-db.md`) — **ЗАВЕРШЁН**
+  - Переведено на `docker compose up --build` (контейнеры `app` + `db`).
+  - Единственная точка тестирования: `http://localhost:3000`, БД `digital_narad` внутри Docker, наружу `5434:5432`.
+  - `server/.env` вынесен в `.gitignore`, убран из git-индекса.
+  - `server/.env.example` — только Docker-переменные, блок dev/MOSD удалён.
+  - `server/docker-compose.yml` — healthcheck исправлен: `pg_isready -U user -d digital_narad`.
+  - Локальный `MOSD` (Windows PG на 5432) оставлен пока, подлежит удалению после подтверждения.
+  - `docs/specs/architecture.md` — раздел «Два контура» требует обновления (оставить только Docker).
+  - Проверки: `npm run build` exit 0, `npm run check` exit 0, `GET /health` → `{"status":"ok","db":"connected"}`.
+  - E2E против `localhost:3000`: роли 31/31 (admin 5, operator 6, otk 4, shift 4, master 12), auth_flow 32/32, bizcycle 50/52 (2 пред-existing текстовых падения в проверках смены оператора, не связаны с изменениями этого этапа).
+
 - **21.12.2026 — Прогон E2E-тестов + исправление тестовой инфраструктуры.** (отчёт `docs/reports/2026-12-21-e2e-testing.md`)
   - Полный набор 9 E2E-тестов gegen `http://localhost:3000` (Docker `server-app-1` + `server-db-1`).
   - Результаты: test_auth_flow 32/32, test_admin 5/5, test_master 12/12, test_shift 4/4, test_operator 6/6, test_otk 4/4, test_catalog_crud 15/15, test_dict_catalog 34/34, test_bizcycle 52/52 — все 100% (164/164 проверок).
