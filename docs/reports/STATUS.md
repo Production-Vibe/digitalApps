@@ -11,8 +11,8 @@
   - `server/.env` вынесен в `.gitignore`, убран из git-индекса.
   - `server/.env.example` — только Docker-переменные, блок dev/MOSD удалён.
   - `server/docker-compose.yml` — healthcheck исправлен: `pg_isready -U user -d digital_narad`.
-  - Локальный `MOSD` (Windows PG на 5432) оставлен пока, подлежит удалению после подтверждения.
-  - `docs/specs/architecture.md` — раздел «Два контура» требует обновления (оставить только Docker).
+  - Локальный `MOSD` (Windows PG на 5432) исключён из контура разработки; удаляется пользователем вручную с ПК. Контур разработки — только Docker.
+  - `docs/specs/architecture.md` — раздел «Два контура» требует обновления (оставить только Docker) — следующий шаг после подтверждения удаления MOSD.
   - Проверки: `npm run build` exit 0, `npm run check` exit 0, `GET /health` → `{"status":"ok","db":"connected"}`.
   - E2E против `localhost:3000`: роли 31/31 (admin 5, operator 6, otk 4, shift 4, master 12), auth_flow 32/32, bizcycle 50/52 (2 пред-existing текстовых падения в проверках смены оператора, не связаны с изменениями этого этапа).
 
