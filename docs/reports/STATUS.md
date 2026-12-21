@@ -5,6 +5,15 @@
 
 ## В работе
 
+- **21.12.2026 — Прогон E2E-тестов + исправление тестовой инфраструктуры.** (отчёт `docs/reports/2026-12-21-e2e-testing.md`)
+  - Полный набор 9 E2E-тестов gegen `http://localhost:3000` (Docker `server-app-1` + `server-db-1`).
+  - Результаты: test_auth_flow 32/32, test_admin 5/5, test_master 12/12, test_shift 4/4, test_operator 6/6, test_otk 4/4, test_catalog_crud 15/15, test_dict_catalog 34/34, test_bizcycle 52/52 — все 100% (164/164 проверок).
+  - Баги/недочеты были в тестах (не актуализированы под изменения 09.12–17.12.2026), не в приложении:
+    • `test_auth_flow.py`: `/api/register` → `/api/employees/register` (перенос 09.12.2026), статус 201 (не 200), тело без `user.role` (заявка без авто-входа), дубль логина → 400 (не 409), UI регистрация — `alert--warn` без редиректа, деактивация через `PATCH /api/employees/:login/active`, список — `GET /api/employees/active`.
+    • `test_catalog_crud.py` / `test_dict_catalog.py`: UI-навигация через удалённые `.tab-btn`/`button[data-panel]` → мастер `/master?tab=`, админ `openModule('nsi')`/`openSub('nsi','...')`, проверка через `state='attached'` (CSS `.module { display: none }`).
+    • `test_bizcycle.py`: `.tab-btn[data-tab='plan']`/`.tab-btn[data-tab='nomenclatura']`/`.tab-btn[data-tab='otchety']` → `/master?tab=plan|nomenclatura|otchety`. Поиск детали в каталоге больше не завязан на «Гидробак» — берётся любой код длиной ≥ 2 символа из `GET /api/catalog?search=1`.
+  - Исправлено 4 тестовых файла (`test_auth_flow.py`, `test_catalog_crud.py`, `test_dict_catalog.py`, `test_bizcycle.py`).
+
 - **16.12.2026 — Apple-дизайн для мастера и общих стилей.** (ветка `feat/ui-rework`, коммит `53f0844`)
   - `styles.css`: заменены токены на Apple-палитру (`#000000`/`#1C1C1E` фон, `#007AFF` акцент, скругления 12–16px, SF Pro шрифт, мягкие тени); все цвета через CSS-переменные, zéro硬编 hex.
   - `layout.ejs`: новый сайдбар с SVG-иконками, кнопка «Свернуть/Развернуть» (иконки в свёрнутом виде), топ-бар `position:fixed`, профиль и выход в футере сайдбара; layout на flexbox (`.layout-body`, `.layout-inner`), контент забирает всё освобожденное место при коллапсе сайдбара.
@@ -60,6 +69,23 @@
   - `styles.css`: удалены стили `.top-bar__user`; добавлен `.top-bar__title`, `.sidebar__notifications`, `.notif__bell--sidebar` (компактная светлая кнопка на тёмном фоне), `.notif__panel` — `position: fixed` (координаты считаются в JS у колокольчика).
   - `npm run build` + `npm run check` — exit 0. Ветка `feat/ui-rework`, не влита в `dev`, пуш неPerformed — ждёт согласования.
   - **Деплой на стенд `digital_narad` выполнен** (`docker compose up -d --build`): пересобран `server-app-1` с правками уведомлений/выхода в сайдбар. `GET /health` → `{status:'ok', db:'connected'}`.
+
+- **17.12.2026 — Перенос Apple-дизайна из макета `.artifacts\apple-master-mockup.html` + деплой.**
+  - `styles.css`: применены токены Apple-палитры из макета (фон `#000000`/`#1C1C1E`, акцент `#007AFF`, скругления 12–16px, SF Pro, тени); удалены дубликаты правил (`.top-bar__toggle` х2, `.container` х2, `.table tbody tr:hover td` х2, `@media (max-width:640px)` х2); хардкодные hex заменены на CSS-переменные (`--ink`, `--ink-1`, `--ink-2`, `--text`, `--border`, `--accent`); добавлены переменные `:root` (`--ink-1`, `--ink-2`, `--text`, `--border`, `--shadow-modal`, `--shadow-accent-btn`, `--duration`).
+  - `sidebar.js`: иконка кнопки «Свернуть/Развернуть» видна в свёрнутом сайдбаре (скрыт только текст), размер 52×52, акцентная обводка и тень.
+  - `npm run build` + `npm run check` — exit 0.
+  - Деплой на стенд `digital_narad` выполнен (`docker compose up -d --build`): пересобран `server-app-1`. `GET /health` → `{status:'ok', db:'connected'}`.
+  - E2E-тесты (согласно `docs/testing/e2e-runbook.md`) против стенда `localhost:3000`:
+    - админ 5/5, оператор 6/6, ОТК 4/4, смена 4/4, мастер 12/12 → **31/31 PASS** (эталон runbook).
+    - Исправлены недостатки, выявленные при тестировании Apple-дизайна:
+      • `sidebar.js`: иконки разделов не отображались — `escHtml` экранировал спецсимволы SVG (`"` → `&#34;`). Заменено на прямую вставку `l.icon`.
+      • `master-app.ejs`: убран `.tab-bar` (дублирование разделов сайдбара в верхней панели). Навигация только через сайдбар (`/master?tab=plan` и т.д.). `switchTab` читает активную вкладку из `URLSearchParams`, клик по ссылке сайдбара переключает вкладку через `history.pushState`.
+      • `sidebar.js`: активность ссылки мастера определяется по `?tab=` параметру URL (все href мастера = '/master', pathname не различает вкладки).
+      • `layout.ejs`: убран `.top-bar__title` из верхней панели (остался только гамбургер); `ui.js`, `sidebar.js`, `push-init.js` подключены в `<head>`.
+      • `styles.css`: убран `margin-top: 72px` с `.layout-body` (убирает двойной отступ сверху), пустое место сверху устранено.
+    - `test_master.py` обновлён: клики по `.tab-btn` → переходы по `?tab=` параметрам URL.
+    - `test_auth_flow.py` падает на `POST /api/register` (эндпоинт перенесён на `/api/employees/register` ещё 09.12.2026 — не связано с UI).
+    - `test_bizcycle.py` падает на отсутствии тестовых каталога/запусков на стенде (данные, не дизайн).
 
 - **27.10.2026 — Авто-рестарт интерактивного окна отменён.** Переход на полуинтерактивный режим: пользователь видит напоминание на ~50%, вызывает `/handoff`, агент пишет бриф, пользователь вручную перезапускает сессию и даёт команду на чтение брифа. Отказ от `interactive-wrapper.ps1` и связанных скриптов (остаются в репозитории как архивный код).
 

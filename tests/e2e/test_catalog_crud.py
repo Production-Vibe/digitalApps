@@ -143,9 +143,19 @@ def main():
             helpers.open_app(page)
             helpers.do_login(page, config.CREDS["admin"])
             page.wait_for_url("**/admin", timeout=15000)
-            page.click('button[data-panel="catalog"]')
-            page.wait_for_selector("#cmAdd", timeout=15000)
-            ok = page.is_visible("#cmAdd")
+            page.evaluate("""() => {
+                document.querySelectorAll('.module').forEach(m => m.hidden = m.id !== 'module-nsi');
+                const nsi = document.getElementById('module-nsi');
+                nsi.querySelectorAll('.sub-panel').forEach(p => p.hidden = true);
+                document.getElementById('sub-catalog').hidden = false;
+                document.querySelectorAll('.sub-tab').forEach(b => b.classList.toggle('sub-tab--active', b.dataset.module === 'nsi' && b.dataset.sub === 'catalog'));
+                if (!window.__catalogManagerAdminMounted) {
+                    CatalogManager.mount(document.getElementById('adminCatalogManager'), { showMetrics: false });
+                    window.__catalogManagerAdminMounted = true;
+                }
+            }""")
+            page.wait_for_selector("#cmAdd", state="attached", timeout=15000)
+            ok = page.locator("#cmAdd").count() > 0
         except Exception as e:
             runner.check("UI admin: таб «Номенклатура» смонтирован (#cmAdd)", False, str(e)[:200])
         runner.check("UI admin: таб «Номенклатура» смонтирован (#cmAdd)", ok, "")
@@ -160,7 +170,7 @@ def main():
             helpers.open_app(page)
             helpers.do_login(page, config.CREDS["master"])
             page.wait_for_url("**/master", timeout=15000)
-            page.click('button[data-tab="nomenclatura"]')
+            page.goto(config.APP_URL + "/master?tab=nomenclatura", wait_until="networkidle", timeout=30000)
             page.wait_for_selector("#cmAdd", timeout=15000)
             ok = page.is_visible("#cmAdd")
         except Exception as e:

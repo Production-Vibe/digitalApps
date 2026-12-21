@@ -150,14 +150,32 @@ def make_dialog_handler(qty):
 
 def master_create_launches(page):
     runner.check("master: вход", "Планирование" in page.inner_text("body"), "")
-    page.click(".tab-btn[data-tab='plan']")
+    page.goto(config.APP_URL + "/master?tab=plan", wait_until="networkidle", timeout=30000)
     if not wait_selector(page, "#tab-plan:not([hidden])"):
         runner.check("master: вкладка Планирование активна", False, "")
         return []
 
+    # Берём любой доступный код из каталога (не зависим от конкретной детали «Гидробак»)
+    catalog_code = page.evaluate("""() => {
+        return api('/api/catalog?search=1').then(items => {
+            if (items && items.length > 0) {
+                // ищем код длиной >= 2 символа (поиск в UI требует минимум 2 символа)
+                for (var i = 0; i < items.length; i++) {
+                    if (items[i].code && String(items[i].code).length >= 2) return items[i].code;
+                }
+                return items[0].code;
+            }
+            return null;
+        }).catch(() => null);
+    }""")
+    if not catalog_code:
+        runner.check("master: получен код из каталога", False, "")
+        return ids
+    runner.check("master: код из каталога получен (" + str(catalog_code) + ")", True, catalog_code)
+
     ids = []
     for pa, qty in ((MARK_PA_1, QTY_1), (MARK_PA_2, QTY_2)):
-        page.fill("#launchSearch", "Гидробак")
+        page.fill("#launchSearch", catalog_code)
         if not wait_selector(page, "#catalogResults .catalog-item"):
             runner.check("master: результаты поиска каталога", False, "")
             return ids
@@ -462,7 +480,7 @@ def master_analytics(page):
     machines = wait_text(page, "Станки", root=page.locator("#machinesSection"))
     runner.check("master: сводка — станки", machines, "")
 
-    page.click(".tab-btn[data-tab='nomenclatura']")
+    page.goto(config.APP_URL + "/master?tab=nomenclatura", wait_until="networkidle", timeout=30000)
     if wait_selector(page, "#tab-nomenclatura:not([hidden])"):
         tree_ok = wait_selector(page, "#treeSection .tree-node")
         closed2 = wait_text(page, "закрыто: 2", root=page.locator("#treeSection"))
@@ -471,7 +489,7 @@ def master_analytics(page):
     else:
         runner.check("master: вкладка Номенклатура", False, "")
 
-    page.click(".tab-btn[data-tab='otchety']")
+    page.goto(config.APP_URL + "/master?tab=otchety", wait_until="networkidle", timeout=30000)
     page.wait_for_timeout(1200)
     if wait_selector(page, "#tab-otchety:not([hidden])"):
         timeline = page.locator("#timelineSection canvas").count() > 0

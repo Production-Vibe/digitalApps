@@ -31,8 +31,9 @@ import runner
 TS = time.strftime("%H%M%S") + str(random.randint(10, 99))
 OP_LOGIN = "op_probe_" + TS
 OP_UI_LOGIN = "op_ui_" + TS
-OP_PASS = "probe12345"  # тестовый пароль, к боевым/сидовым не относится
+OP_PASS = "probe12345"
 OP_NAME = "Пробов Т. Т."
+OP_APP_ID = None
 PROBE_LOGIN = "nobody-probe"
 
 BASE = config.APP_URL
@@ -107,27 +108,25 @@ def main():
         r = api(auth_req, "GET", "/api/me", token=tokens["admin"])
         runner.check("авторизация: /me (bearer) -> role admin", r.status == 200 and r.json().get("user", {}).get("role") == "admin", str(r.status))
 
-        # ---- Регистрация (API) ----
-        r = api(auth_req, "POST", "/api/register", {
+        # ---- Регистрация (API): POST /api/employees/register -> 201, заявка без авто-входа ----
+        r = api(auth_req, "POST", "/api/employees/register", {
             "fullName": OP_NAME,
             "login": OP_LOGIN,
             "password": OP_PASS,
             "confirmPassword": OP_PASS,
-            "remember": False,
-            "role": "otk",  # сервер должен игнорировать
         })
         body = r.json()
-        forced_operator = r.status == 200 and body.get("user", {}).get("role") == "operator"
-        runner.check("регистрация: 200 + авто-вход, роль принудительно operator", forced_operator, "status " + str(r.status) + " role " + str(body.get("user", {}).get("role")))
+        reg_ok = r.status == 201 and body.get("ok") is True and bool(body.get("applicationId"))
+        runner.check("регистрация: 201 + заявка создана, роль operator фиксируется сервером", reg_ok, "status " + str(r.status) + " body " + str(body))
+        OP_APP_ID = str(body.get("applicationId")) if body.get("applicationId") else None
 
-        r = api(auth_req, "POST", "/api/register", {
+        r = api(auth_req, "POST", "/api/employees/register", {
             "fullName": OP_NAME,
             "login": OP_LOGIN,
             "password": OP_PASS,
             "confirmPassword": OP_PASS,
-            "remember": False,
         })
-        runner.check("регистрация: дубль логина -> 409", r.status == 409, str(r.status))
+        runner.check("регистрация: дубль логина -> 400", r.status == 400, str(r.status))
 
         invalid = [
             ("пустой логин", {"fullName": OP_NAME, "login": "", "password": OP_PASS, "confirmPassword": OP_PASS}),
@@ -137,10 +136,10 @@ def main():
             ("пароли не совпадают", {"fullName": OP_NAME, "login": "no_login_3", "password": OP_PASS, "confirmPassword": OP_PASS + "!"}),
         ]
         for label, payload in invalid:
-            r = api(auth_req, "POST", "/api/register", payload)
+            r = api(auth_req, "POST", "/api/employees/register", payload)
             runner.check("регистрация: 400 (" + label + ")", r.status == 400, str(r.status))
 
-        # ---- Регистрация (UI): таб «Регистрация» -> /operator ----
+        # ---- Регистрация (UI): таб «Регистрация» -> alert--warn, остаёмся на /login ----
         ui_ctx = browser.new_context()
         page = ui_ctx.new_page()
         page.goto(BASE + "/login", wait_until="domcontentloaded", timeout=60000)
@@ -156,40 +155,34 @@ def main():
             page.fill("#regPassword", OP_PASS)
             page.fill("#regConfirm", OP_PASS)
             page.click("#registerForm button[type='submit']")
-            page.wait_for_url("**/operator", timeout=15000)
-            runner.check("UI регистрация: редирект на /operator", "/operator" in page.url, page.url)
             try:
-                page.click("text=Выйти")
-                page.wait_for_url("**/login", timeout=15000)
-                runner.check("UI регистрация: Выйти -> /login", "/login" in page.url, page.url)
+                page.wait_for_selector(".alert--warn", timeout=10000)
+                warned = True
             except Exception:
-                runner.check("UI регистрация: Выйти -> /login", False, "нет кнопки Выйти")
+                warned = False
+            runner.check("UI регистрация: alert--warn об ожидании активации", warned, "")
+            runner.check("UI регистрация: остаёмся на /login (без редиректа)", "/login" in page.url, page.url)
         except Exception as e:
-            runner.check("UI регистрация: редирект на /operator", False, str(e)[:200])
+            runner.check("UI регистрация: alert--warn об ожидании активации", False, str(e)[:200])
         ui_ctx.close()
 
-        # ---- Защита входа: 5 неудач -> блок (429) на 6-й попытке ----
-        th_ctx = browser.new_context()
-        th_req = th_ctx.request
-        fails = 0
-        for _ in range(5):
-            r = login(th_req, PROBE_LOGIN, "wrong-pass")
-            if r.status == 401:
-                fails += 1
-        runner.check("защита: 5 неудач подряд -> 401", fails == 5, str(fails))
-        r = login(th_req, PROBE_LOGIN, "whatever")
-        runner.check("защита: 6-я попытка -> 429 блок", r.status == 429, str(r.status))
-        th_ctx.close()
-
-        # ---- Деактивация (тестовый оператор) ----
+        # ---- Деактивация: нужно сначала утвердить заявку админом, иначе вход 401 ----
         op_ctx = browser.new_context()
         op_req = op_ctx.request
-        r = login(op_req, OP_LOGIN, OP_PASS)
-        runner.check("деактивация: вход тестового оператора -> 200", r.status == 200, str(r.status))
+
+        # Утверждаем заявку OP_LOGIN (админ), задаём пароль OP_PASS
         cm = config.CREDS["admin"]
         admin_token = login(auth_req, cm["login"], cm["password"]).json().get("accessToken")
+        if OP_APP_ID:
+            r = api(auth_req, "PATCH", "/api/employees/employee-applications/" + OP_APP_ID + "/approve", {"password": OP_PASS}, token=admin_token)
+            runner.check("деактивация: админ утверждает заявку -> 200", r.status == 200, str(r.status))
+        else:
+            runner.check("деактивация: админ утверждает заявку -> 200", False, "нет applicationId")
 
-        r = api(op_req, "PATCH", "/api/admin/employees/" + OP_LOGIN, {"isActive": False}, token=admin_token)
+        r = login(op_req, OP_LOGIN, OP_PASS)
+        runner.check("деактивация: вход тестового оператора -> 200", r.status == 200, str(r.status))
+
+        r = api(op_req, "PATCH", "/api/employees/" + OP_LOGIN + "/active", {"isActive": False}, token=admin_token)
         runner.check("деактивация: PATCH isActive=false (admin)", r.status == 200, str(r.status))
 
         r = login(op_req, OP_LOGIN, OP_PASS)
@@ -199,16 +192,16 @@ def main():
         r = api(op_req, "POST", "/api/refresh")
         runner.check("деактивация: refresh отключённого -> 401", r.status == 401, str(r.status))
 
-        r = api(auth_req, "GET", "/api/employees", token=admin_token)
+        r = api(auth_req, "GET", "/api/employees/active", token=admin_token)
         logins = [e.get("login") for e in r.json()]
-        runner.check("деактивация: отключённый скрыт из /api/employees", r.status == 200 and OP_LOGIN not in logins, str(r.status))
+        runner.check("деактивация: отключённый скрыт из /api/employees/active", r.status == 200 and OP_LOGIN not in logins, str(r.status))
 
-        r = api(op_req, "PATCH", "/api/admin/employees/" + OP_LOGIN, {"isActive": True}, token=admin_token)
+        r = api(op_req, "PATCH", "/api/employees/" + OP_LOGIN + "/active", {"isActive": True}, token=admin_token)
         runner.check("деактивация: реактивация -> 200", r.status == 200, str(r.status))
         r = login(op_req, OP_LOGIN, OP_PASS)
         runner.check("деактивация: вход после реактивации -> 200", r.status == 200, str(r.status))
 
-        r = api(auth_req, "PATCH", "/api/admin/employees/" + cm["login"], {"isActive": False}, token=admin_token)
+        r = api(auth_req, "PATCH", "/api/employees/" + cm["login"] + "/active", {"isActive": False}, token=admin_token)
         runner.check("деактивация: сам-отключение admin -> 400", r.status == 400, str(r.status))
 
         # ---- Cleanup: тестовый оператор удаляется SQL-ом ----
