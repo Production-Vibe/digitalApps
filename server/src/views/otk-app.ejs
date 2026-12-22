@@ -106,7 +106,7 @@
           '<td>' + fmtNum(t.time) + '</td>' +
           '<td>' + escHtml(t.machine) + '</td>' +
           '<td>' + fmtNum(t.qty) + '</td>' +
-          '<td><span class="badge ' + (t.status === 'checked' ? 'badge--ok' : (t.status === 'completed' ? 'badge--warn' : 'badge--info')) + '">' + escHtml(label) + '</span></td>' +
+          '<td><span class="badge badge--' + (t.status === 'checked' ? 'status-closed' : (t.status === 'completed' ? 'status-waiting-otk' : 'status-in-progress')) + '">' + escHtml(label) + '</span></td>' +
           '<td>' + fmtNum(t.accepted) + '</td>' +
           '<td>' + fmtNum(t.defect) + '</td>' +
           '<td>' + (t.status === 'completed' ? '<button onclick="checkTransition(\'' + escHtml(t.id) + '\', ' + roundSmart(o.qty) + ')" class="btn btn--sm btn--primary">Проверить</button>' : '') + '</td>' +

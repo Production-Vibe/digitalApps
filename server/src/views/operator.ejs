@@ -75,7 +75,7 @@
           '<td>' + escHtml(s.id) + '</td>' +
           '<td>' + escHtml(s.machine) + '</td>' +
           '<td>' + fmtDate(s.openedAt) + '</td>' +
-          '<td><span class="badge badge--ok">Открыта</span></td>' +
+          '<td><span class="badge badge--status-in-progress">Открыта</span></td>' +
           '<td><button onclick="closeShift(\'' + escHtml(s.id) + '\')" class="btn btn--sm">Закрыть</button></td>' +
           '</tr>';
       });
@@ -101,7 +101,7 @@
           '<td>' + escHtml(s.id) + '</td>' +
           '<td>' + escHtml(s.machine) + '</td>' +
           '<td>' + fmtDate(s.openedAt) + '</td>' +
-          '<td><span class="badge badge--muted">' + escHtml(s.status === 'closed' ? 'Закрыта' : 'Авто-закрыта') + '</span></td>' +
+          '<td><span class="badge badge--status-closed">' + escHtml(s.status === 'closed' ? 'Закрыта' : 'Авто-закрыта') + '</span></td>' +
           '</tr>';
       });
 

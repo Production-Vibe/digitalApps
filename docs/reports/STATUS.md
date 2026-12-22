@@ -11,6 +11,7 @@
   3. `docs/specs/architecture.md` — раздел «Docker-контуры» оставлен только про Docker, убраны упоминания про два контура (MOSD + порт 5432 на хосте).
   - `npm run build` — exit 0, `npm run check` — exit 0, все 7 EJS-шаблона компилируются через `ejs.compile`.
   - Handoff записан: `.opencode/handoff/handoff-261222-150000.md` (`loop: done`). Работа по UI-рефакторингу полностью завершена.
+  - Доработка после ревью: исправлены 3 пропущенных места со старыми классами бейджей (`operator.ejs` — смены «Открыта»/`badge--status-in-progress`, «Закрыта»/`badge--status-closed`; `otk-app.ejs` — переходы ОТК `checked`/`completed`/`in_progress` → `status-closed`/`status-waiting-otk`/`status-in-progress`).
   - Следующий шаг: согласование с пользователем деплоя на стенд `digital_narad` (`docker compose up -d --build`), затем «тестируй».
 
 - **22.12.2026 — UI-рефакторинг приложения (8 пунктов из docs/specs/ui-design.md).** (спека `docs/specs/ui-design.md`, база `docs/specs/design.md`) — **ЗАВЕРШЁН**
