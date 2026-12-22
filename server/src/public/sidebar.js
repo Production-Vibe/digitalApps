@@ -88,9 +88,15 @@ function initSidebar() {
   }
 
   nav.innerHTML = links.map(function(l) {
-    var active = location.pathname === l.href || (activeSection && l.section && activeSection === l.section) ? ' sidebar__link--active' : '';
+    var searchParams = new URLSearchParams(location.search);
+    var activeTab = searchParams.get('tab');
+    var active = false;
+    if (location.pathname === l.href && location.search === '') active = true;
+    else if (activeSection && l.section && activeSection === l.section && !activeTab) active = true;
+    else if (l.section && activeTab === l.section) active = true;
+    active = active ? ' sidebar__link--active' : '';
     return '<a href="' + escHtml(l.href) + '" data-section="' + escHtml(l.section || '') + '" class="sidebar__link' + active + '" title="' + escHtml(l.label) + '">' +
-      '<svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + escHtml(l.icon) + '</svg>' +
+      '<svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + l.icon + '</svg>' +
       '<span class="sidebar__label">' + escHtml(l.label) + '</span>' +
       '</a>';
   }).join('');
@@ -102,12 +108,12 @@ function initSidebar() {
     var icon = btnCollapse && btnCollapse.querySelector('svg');
     if (collapsed) {
       sidebar.classList.add('sidebar--collapsed');
-      if (icon) icon.innerHTML = '<polyline points="9 18 15 12 9 6"/><path d="M21 12H3"/>';
+      if (icon) icon.innerHTML = '<path d="M6 12h12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M14 6l4 6-4 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>';
       if (btnCollapse) { btnCollapse.title = 'Развернуть'; btnCollapse.setAttribute('aria-label', 'Развернуть'); }
       localStorage.setItem(COLLAPSE_KEY, '1');
     } else {
       sidebar.classList.remove('sidebar--collapsed');
-      if (icon) icon.innerHTML = '<line x1="20" y1="12" x2="4" y2="12"/>';
+      if (icon) icon.innerHTML = '<path d="M18 12H6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M10 6l-4 6 4 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>';
       if (btnCollapse) { btnCollapse.title = 'Свернуть'; btnCollapse.setAttribute('aria-label', 'Свернуть'); }
       localStorage.setItem(COLLAPSE_KEY, '0');
     }
@@ -137,7 +143,7 @@ function initSidebar() {
       sidebar.classList.remove('sidebar--collapsed');
       if (btnCollapse) {
         var icon = btnCollapse.querySelector('svg');
-        if (icon) icon.innerHTML = '<line x1="20" y1="12" x2="4" y2="12"/>';
+        if (icon) icon.innerHTML = '<path d="M18 12H6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M10 6l-4 6 4 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>';
         btnCollapse.title = 'Свернуть';
         btnCollapse.setAttribute('aria-label', 'Свернуть');
       }

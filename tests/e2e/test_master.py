@@ -17,7 +17,7 @@ import config
 import helpers
 import runner
 
-# key = data-tab, marker = text that must be visible when the tab is active
+# key = URL tab param (?tab=...), marker = text that must be visible when the tab is active
 TABS = {
     "svodka": "Сводка по цеху",
     "plan": "Создать запуск",
@@ -40,7 +40,7 @@ def master_flow(page, cred):
     runner.full_page_and_refresh(page, "/master", "мастера", "master")
 
     for key, marker in TABS.items():
-        page.click(f".tab-btn[data-tab='{key}']")
+        page.goto(config.APP_URL + "/master?tab=" + key, wait_until="networkidle", timeout=30000)
         try:
             page.wait_for_selector(f"#tab-{key}:not([hidden])", timeout=5000)
         except Exception:
@@ -48,7 +48,7 @@ def master_flow(page, cred):
         runner.check(f"вкладка {marker} активна", page.is_visible(f"#tab-{key}"), marker)
         runner.check(f"вкладка {marker} — контент", marker in page.inner_text("body"), marker)
 
-    page.click(".tab-btn[data-tab='svodka']")
+    page.goto(config.APP_URL + "/master?tab=svodka", wait_until="networkidle", timeout=30000)
     helpers.save_screenshot(page, "master_tabs.png")
 
 

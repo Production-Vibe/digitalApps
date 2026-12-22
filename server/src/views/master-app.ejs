@@ -1,10 +1,3 @@
-<div class="tab-bar">
-  <button type="button" class="tab-btn active" data-tab="svodka">Сводка</button>
-  <button type="button" class="tab-btn" data-tab="plan">Планирование</button>
-  <button type="button" class="tab-btn" data-tab="nomenclatura">Номенклатура</button>
-  <button type="button" class="tab-btn" data-tab="otchety">Отчёты</button>
-</div>
-
 <section id="tab-svodka" class="tab-panel active">
   <div class="page-header">
     <h1>Сводка по цеху</h1>
@@ -95,7 +88,8 @@
 <script>
   initRolePage(['master'], async function(u) {
     defaultPeriod();
-    switchTab('svodka');
+    var params = new URLSearchParams(location.search);
+    switchTab(params.get('tab') || 'svodka');
     loadAll();
     loadDashboard();
   });
@@ -109,13 +103,31 @@
   var ORDER_BADGE = { created: 'info', in_progress: 'warn', waiting_otk: 'warn', rework: 'error', closed: 'ok' };
 
   function switchTab(name) {
-    document.querySelectorAll('.tab-btn').forEach(function(b) {
-      b.classList.toggle('active', b.getAttribute('data-tab') === name);
-    });
     document.querySelectorAll('.tab-panel').forEach(function(p) {
-      p.hidden = (p.id !== 'tab-' + name);
+      var active = (p.id === 'tab-' + name);
+      p.classList.toggle('active', active);
+      p.hidden = !active;
     });
+    var nav = document.getElementById('sidebarNav');
+    if (nav) {
+      nav.querySelectorAll('.sidebar__link').forEach(function(a) {
+        a.classList.toggle('sidebar__link--active', a.getAttribute('data-section') === name);
+      });
+    }
   }
+  document.getElementById('sidebarNav').addEventListener('click', function(e) {
+    var a = e.target.closest('.sidebar__link');
+    if (a) {
+      var section = a.getAttribute('data-section');
+      if (section) {
+        e.preventDefault();
+        switchTab(section);
+        var params = new URLSearchParams(location.search);
+        params.set('tab', section);
+        history.pushState(null, '', location.pathname + '?' + params.toString());
+      }
+    }
+  });
 
   var STATUS_COLORS = {
     created: '#60a5fa',

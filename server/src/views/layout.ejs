@@ -15,11 +15,14 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Наряд">
+  <script src="/api.js?v=2"></script>
+  <script src="/ui.js?v=2"></script>
+  <script src="/sidebar.js?v=2"></script>
+  <script src="/push-init.js?v=2"></script>
 </head>
 <body data-active-section="<%= activeSection %>">
   <header class="top-bar">
     <button class="top-bar__toggle" id="sidebarToggle" type="button" aria-label="Открыть меню">☰</button>
-    <div class="top-bar__title"><%= typeof title !== 'undefined' ? title : 'ЦифровойНаряд' %></div>
   </header>
 
   <div class="sidebar__overlay" id="sidebarOverlay"></div>
@@ -51,6 +54,5 @@
     </div>
   </div>
 
-  <script src="/api.js?v=2"></script>
 </body>
 </html>
