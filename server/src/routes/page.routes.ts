@@ -13,7 +13,7 @@ function renderPage(res: Response, view: string, title: string, activeSection?: 
 }
 
 router.get('/login', (_req, res) => {
-  res.render('login', { error: null });
+  renderPage(res, 'login', 'Вход', 'login');
 });
 
 router.get('/master', (_req, res) => renderPage(res, 'master-app', 'Мастер', 'master'));

@@ -98,7 +98,7 @@
         '<td>' + escHtml(l.name) + '</td>' +
         '<td>' + escHtml(l.paNumber) + '</td>' +
         '<td>' + fmtNum(l.qty) + '</td>' +
-        '<td><span class="badge badge--' + escHtml(l.status === 'to_launch' ? 'info' : (l.status === 'issued' ? 'warn' : (l.status === 'done' ? 'ok' : 'muted'))) + '">' + escHtml(statusLabel) + '</span></td>' +
+        '<td><span class="badge badge--' + escHtml(l.status === 'to_launch' ? 'status-created' : (l.status === 'issued' ? 'status-in-progress' : (l.status === 'done' ? 'status-closed' : 'status-in-progress'))) + '">' + escHtml(statusLabel) + '</span></td>' +
         '<td>' + fmtDate(l.createdAt) + '</td>' +
         '<td>' + (canIssue ? '<button onclick="openIssueModal(\'' + escHtml(l.id) + '\')" class="btn btn--sm btn--primary">Выдать</button>' : '') + '</td>' +
         '</tr>';

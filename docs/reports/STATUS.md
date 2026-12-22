@@ -5,6 +5,14 @@
 
 ## В работе
 
+- **22.12.2026 — Доработка UI-рефакторинга (закрыты 3 оставшихся пункта).** (ветка `feat/ui-rework`) — **ЗАВЕРШЁН**
+  1. `login.ejs` переведен на общую обёртку `layout.ejs` (`page.routes.ts` рендерит через `renderPage`), единый сайдбар и топ-бар, убраны дублирующие подключения скриптов/стилей, `initSession()` + редирект по ролям сохранены.
+  2. Бейджи в таблицах унифицированы на CSS-переменные `--status-*` (`master-app.ejs`, `shift-app.ejs`, `operator.ejs`, `otk-app.ejs`), в `styles.css` добавлены классы `.badge--status-*`.
+  3. `docs/specs/architecture.md` — раздел «Docker-контуры» оставлен только про Docker, убраны упоминания про два контура (MOSD + порт 5432 на хосте).
+  - `npm run build` — exit 0, `npm run check` — exit 0, все 7 EJS-шаблона компилируются через `ejs.compile`.
+  - Handoff записан: `.opencode/handoff/handoff-261222-150000.md` (`loop: done`). Работа по UI-рефакторингу полностью завершена.
+  - Следующий шаг: согласование с пользователем деплоя на стенд `digital_narad` (`docker compose up -d --build`), затем «тестируй».
+
 - **22.12.2026 — UI-рефакторинг приложения (8 пунктов из docs/specs/ui-design.md).** (спека `docs/specs/ui-design.md`, база `docs/specs/design.md`) — **ЗАВЕРШЁН**
   - 1. Top-bar заполнен: заголовок страницы (`<%= title %>`) + переключатель ролей админа (`top-bar__role-switch`, только admin) в `layout.ejs`; логика рендера переключателя в `sidebar.js` (`renderRoleSwitchHtml`/`initRoleSwitchHandlers`).
   - 2. Баг `badge--warning` → `badge--warn` исправлен в `admin.ejs` (статус pending заявок).

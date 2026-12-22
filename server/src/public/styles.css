@@ -504,7 +504,14 @@ body {
 .badge--muted { background: rgba(142,142,147,0.15); color: var(--muted); }
 .badge--error { background: rgba(255,69,58,0.15); color: var(--error); }
 
-/* в”Ђв”Ђ РџСѓСЃС‚С‹Рµ СЃРѕСЃС‚РѕСЏРЅРёСЏ в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ */
+/* Бейджи статусов на CSS-переменных --status-* (цвет задаётся в :root) */
+.badge--status-created { background: rgba(96,165,250,0.15); color: var(--status-created); }
+.badge--status-in-progress { background: rgba(245,158,11,0.15); color: var(--status-in-progress); }
+.badge--status-waiting-otk { background: rgba(249,115,22,0.15); color: var(--status-waiting-otk); }
+.badge--status-rework { background: rgba(239,68,68,0.15); color: var(--status-rework); }
+.badge--status-closed { background: rgba(16,185,129,0.15); color: var(--status-closed); }
+
+/* в”Ђв”Ђ РџСѓСЃС‚С‹Рµ СЃРѕСЃС‚РѕСЏРЅРёСЏ в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ */
 
 .empty-block {
   border: 1px dashed var(--line);

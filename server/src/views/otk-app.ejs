@@ -45,7 +45,7 @@
     queue.forEach(function(o) {
       var isRework = o.status === 'rework';
       var statusLabel = isRework ? 'Доработка' : (o.status === 'waiting_otk' ? 'Ждёт ОТК' : o.status);
-      var badge = isRework ? 'badge--error' : 'badge--warn';
+      var badge = isRework ? 'status-rework' : 'status-waiting-otk';
       var agg = o.aggregates || {};
       var desig = o.designation || o.partCode;
       html += '<tr>' +

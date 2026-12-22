@@ -131,7 +131,7 @@
 
     orders.forEach(function(o) {
       var label = statusLabels[o.status] || o.status;
-      var badge = o.status === 'in_progress' ? 'badge--info' : (o.status === 'created' ? 'badge--warn' : (o.status === 'waiting_otk' ? 'badge--ok' : (o.status === 'rework' ? 'badge--error' : 'badge--muted')));
+      var badge = o.status === 'in_progress' ? 'status-in-progress' : (o.status === 'created' ? 'status-created' : (o.status === 'waiting_otk' ? 'status-waiting-otk' : (o.status === 'rework' ? 'status-rework' : 'status-closed')));
       var desig = o.designation || o.partCode;
       html += '<tr>' +
         '<td>' + escHtml(o.number) + '</td>' +
