@@ -181,7 +181,7 @@
         '</select></td>' +
         '<td><span class="badge ' + (emp.isActive ? 'badge--ok' : 'badge--error') + '">' + (emp.isActive ? 'Активен' : 'Отключён') + '</span></td>' +
         '<td>' +
-        '<input type="text" class="input" placeholder="Новый пароль" data-pw="' + escHtml(emp.login) + '" style="width:140px" autocomplete="off">' +
+        '<input type="text" class="input pw-input" placeholder="Новый пароль" data-pw="' + escHtml(emp.login) + '" autocomplete="off">' +
         '<button onclick="applyChanges(\'' + escHtml(emp.login) + '\')" class="btn btn--sm btn--primary">Применить</button>' +
         (canToggle
           ? '<button onclick="toggleActive(\'' + escHtml(emp.login) + '\', ' + (emp.isActive ? 'false' : 'true') + ')" class="btn btn--sm">' + (emp.isActive ? 'Отключить' : 'Включить') + '</button>'
@@ -250,7 +250,7 @@
       '</tr></thead><tbody>';
 
     list.forEach(function(app) {
-      var statusClass = app.status === 'pending' ? 'badge--warning' : (app.status === 'approved' ? 'badge--ok' : 'badge--error');
+      var statusClass = app.status === 'pending' ? 'badge--warn' : (app.status === 'approved' ? 'badge--ok' : 'badge--error');
       var statusText = app.status === 'pending' ? 'Ожидает' : (app.status === 'approved' ? 'Одобрена' : 'Отклонена');
       var actions = '';
       if (app.status === 'pending') {
@@ -275,7 +275,7 @@
   }
 
   async function approveApp(id) {
-    var password = prompt('Введите пароль для нового сотрудника:');
+    var password = await modalPrompt('Пароль для нового сотрудника', 'Введите пароль');
     if (password === null || !password) return;
     try {
       await api('/api/employees/employee-applications/' + encodeURIComponent(id) + '/approve', { method: 'PATCH', body: { password: password } });
@@ -287,7 +287,7 @@
   }
 
   async function rejectApp(id) {
-    var reason = prompt('Укажите причину отклонения:');
+    var reason = await modalPrompt('Причина отклонения', 'Укажите причину');
     if (reason === null || !reason.trim()) return;
     try {
       await api('/api/employees/employee-applications/' + encodeURIComponent(id) + '/reject', { method: 'PATCH', body: { rejectionReason: reason.trim() } });

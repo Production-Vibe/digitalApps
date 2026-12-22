@@ -34,7 +34,7 @@
   function renderQueue(queue) {
     var el = document.getElementById('queueSection');
     if (!queue || queue.length === 0) {
-      el.innerHTML = emptyBlock('Очередь пуста. Все наряды приняты.');
+      el.innerHTML = emptyBlock('Очередь пуста. Все наряды приняты.', '<button onclick="loadQueue()" class="btn btn--primary">Обновить</button>');
       return;
     }
 
@@ -90,7 +90,7 @@
     }
 
     if (data.transitions && data.transitions.length > 0) {
-      html += '<h4 style="margin-top:1rem">Переходы</h4>';
+      html += '<h4 class="mt-1">Переходы</h4>';
       html += '<table class="table"><thead><tr>' +
         '<th>№</th><th>Описание</th><th>Оператор</th><th>Время</th><th>Станок</th><th>Кол-во</th><th>Статус</th><th>Принято</th><th>Брак</th><th></th>' +
         '</tr></thead><tbody>';
@@ -115,18 +115,18 @@
 
       html += '</tbody></table>';
     } else {
-      html += '<p class="muted" style="margin-top:1rem">Нет переходов</p>';
+      html += '<p class="muted mt-1">Нет переходов</p>';
     }
 
     var canClose = o.status === 'rework' || (data.transitions && data.transitions.some(function(t) { return t.status === 'checked'; }));
-    html += '<div class="modal-actions">';
+    html += '<div class="modal-actions otk-close-inputs">';
     if (canClose) {
-      html += '<input type="text" id="closeReason" class="input" placeholder="Причина брака" style="width:200px">';
-      html += '<input type="text" id="closeComment" class="input" placeholder="Комментарий" style="width:200px">';
+      html += '<input type="text" id="closeReason" class="input otk-close-input" placeholder="Причина брака">';
+      html += '<input type="text" id="closeComment" class="input otk-close-input" placeholder="Комментарий">';
       html += '<button onclick="closeNaryad(\'' + escHtml(o.number) + '\')" class="btn btn--primary">Закрыть наряд</button>';
     }
     if (o.status === 'waiting_otk') {
-      html += '<input type="text" id="reworkReason" class="input" placeholder="Причина доработки" style="width:200px">';
+      html += '<input type="text" id="reworkReason" class="input otk-close-input" placeholder="Причина доработки">';
       html += '<button onclick="sendToRework(\'' + escHtml(o.number) + '\')" class="btn">На доработку</button>';
     }
     html += '</div>';
@@ -141,10 +141,11 @@
   }
 
   async function checkTransition(transitionId, maxQty) {
-    var accepted = prompt('Принято (max ' + fmtNum(maxQty) + '):');
+    closeNaryadModal();
+    var accepted = await modalPrompt('Принято', 'max ' + fmtNum(maxQty));
     if (accepted === null) return;
     var acceptedNum = roundSmart(parseFloat(accepted) || 0);
-    var defect = prompt('Брак:');
+    var defect = await modalPrompt('Брак', 'Введите количество брака');
     if (defect === null) return;
     var defectNum = roundSmart(parseFloat(defect) || 0);
 
@@ -168,7 +169,8 @@
   async function sendToRework(number) {
     var reason = document.getElementById('reworkReason').value;
     var user = getCurrentUser();
-    if (!reason) { showToast('Укажите причину доработки', true); return; }
+    clearInputError('reworkReason');
+    if (!reason) { showInputError('reworkReason', 'Укажите причину доработки'); return; }
     try {
       await api('/api/otk/rework', {
         method: 'POST',

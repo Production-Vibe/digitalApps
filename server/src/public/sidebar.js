@@ -38,6 +38,29 @@ var SIDEBAR_LINKS = {
 
 var ROLE_SWITCH = ['master', 'shift', 'operator', 'otk'];
 
+function renderRoleSwitchHtml() {
+  return '<label class="sidebar__role-label" for="roleSwitchSelect">Переключить роль:</label>' +
+    '<select class="input" id="roleSwitchSelect">' +
+    ROLE_SWITCH.map(function(r) {
+      return '<option value="' + escHtml(r) + '">' + escHtml(ROLE_LABELS[r] || r) + '</option>';
+    }).join('') +
+    '</select>' +
+    '<button id="roleSwitchGo" class="btn btn--sm btn--primary">Перейти</button>';
+}
+
+function initRoleSwitchHandlers() {
+  var go = document.getElementById('roleSwitchGo');
+  if (go) {
+    go.addEventListener('click', function() {
+      var select = document.getElementById('roleSwitchSelect');
+      var target = select && select.value;
+      if (target && ROLE_HOME[target]) {
+        location.href = ROLE_HOME[target];
+      }
+    });
+  }
+}
+
 function initSidebar() {
   var toggle = document.getElementById('sidebarToggle');
   var sidebar = document.getElementById('sidebar');
@@ -65,26 +88,22 @@ function initSidebar() {
 
   if (roleSwitch && role === 'admin') {
     roleSwitch.style.display = '';
-    var html = '<label class="sidebar__role-label" for="roleSwitchSelect">Переключить роль:</label>' +
-      '<select class="input" id="roleSwitchSelect">' +
-      ROLE_SWITCH.map(function(r) {
-        return '<option value="' + escHtml(r) + '">' + escHtml(ROLE_LABELS[r] || r) + '</option>';
-      }).join('') +
-      '</select>' +
-      '<button id="roleSwitchGo" class="btn btn--sm btn--primary">Перейти</button>';
+    var html = renderRoleSwitchHtml();
     roleSwitch.innerHTML = html;
-    var select = document.getElementById('roleSwitchSelect');
-    var go = document.getElementById('roleSwitchGo');
-    if (go) {
-      go.addEventListener('click', function() {
-        var target = select && select.value;
-        if (target && ROLE_HOME[target]) {
-          location.href = ROLE_HOME[target];
-        }
-      });
-    }
+    initRoleSwitchHandlers();
   } else if (roleSwitch) {
     roleSwitch.style.display = 'none';
+  }
+
+  var topRoleSwitch = document.getElementById('topBarRoleSwitch');
+  if (topRoleSwitch) {
+    if (role === 'admin') {
+      topRoleSwitch.style.display = '';
+      topRoleSwitch.innerHTML = renderRoleSwitchHtml();
+      initRoleSwitchHandlers();
+    } else {
+      topRoleSwitch.style.display = 'none';
+    }
   }
 
   nav.innerHTML = links.map(function(l) {

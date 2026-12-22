@@ -64,7 +64,7 @@
     var container = document.getElementById('launchTable');
 
     if (!launches || launches.length === 0) {
-      container.innerHTML = emptyBlock('Нет запусков');
+      container.innerHTML = emptyBlock('Нет запусков', '<button onclick="loadLaunches()" class="btn btn--primary">Обновить</button>');
       return;
     }
 
@@ -79,7 +79,7 @@
     }
 
     if (filtered.length === 0) {
-      container.innerHTML = emptyBlock('По запросу ничего не найдено');
+      container.innerHTML = emptyBlock('По запросу ничего не найдено', '<button onclick="loadLaunches()" class="btn btn--primary">Сбросить фильтр</button>');
       return;
     }
 
@@ -159,8 +159,10 @@
     var machine = document.getElementById('issueMachine').value;
     var qty = roundSmart(parseFloat(document.getElementById('issueQty').value));
 
-    if (!operator) { showToast('Выберите оператора', true); return; }
-    if (!qty || qty <= 0) { showToast('Укажите количество', true); return; }
+    clearInputError('issueOperator');
+    if (!operator) { showInputError('issueOperator', 'Выберите оператора'); return; }
+    clearInputError('issueQty');
+    if (!qty || qty <= 0) { showInputError('issueQty', 'Укажите количество больше 0'); return; }
 
     try {
       await api('/api/work-orders/issue', {

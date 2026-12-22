@@ -29,7 +29,7 @@
         <label for="launchSearch">Деталь (поиск)</label>
         <input type="text" id="launchSearch" class="input" placeholder="Введите код или наименование" oninput="searchCatalog()">
       </div>
-      <div id="catalogResults" style="max-height:200px;overflow-y:auto;margin-bottom:0.75rem"></div>
+      <div id="catalogResults" class="launch-search-results"></div>
       <div id="selectedItem" class="muted"></div>
       <div class="form-group">
         <label for="launchQty">Кол-во</label>
@@ -67,12 +67,12 @@
   </div>
   <div class="panel">
     <h3>Период</h3>
-    <div style="display:flex;gap:0.75rem;align-items:flex-end;flex-wrap:wrap;margin-top:0.5rem">
-      <label style="display:flex;flex-direction:column;gap:0.3rem;font-size:0.83rem;font-weight:600;color:var(--muted)">
-        От <input type="date" id="repFrom" class="input" style="width:auto">
+    <div class="report-period">
+      <label class="report-period__label">
+        От <input type="date" id="repFrom" class="input report-period__input">
       </label>
-      <label style="display:flex;flex-direction:column;gap:0.3rem;font-size:0.83rem;font-weight:600;color:var(--muted)">
-        До <input type="date" id="repTo" class="input" style="width:auto">
+      <label class="report-period__label">
+        До <input type="date" id="repTo" class="input report-period__input">
       </label>
       <button onclick="applyReport()" class="btn">Показать</button>
     </div>
@@ -130,12 +130,17 @@
   });
 
   var STATUS_COLORS = {
-    created: '#60a5fa',
-    in_progress: '#f59e0b',
-    waiting_otk: '#f97316',
-    rework: '#ef4444',
-    closed: '#10b981'
+    created: '--status-created',
+    in_progress: '--status-in-progress',
+    waiting_otk: '--status-waiting-otk',
+    rework: '--status-rework',
+    closed: '--status-closed'
   };
+  function getStatusColor(key) {
+    var cssVar = STATUS_COLORS[key];
+    if (!cssVar) return '#8E8E93';
+    return getComputedStyle(document.documentElement).getPropertyValue(cssVar).trim() || '#8E8E93';
+  }
   var STATUS_ORDER = [
     { key: 'created', label: 'Создан' },
     { key: 'in_progress', label: 'В работе' },
@@ -155,7 +160,7 @@
       if (s[item.key]) {
         labels.push(item.label);
         data.push(s[item.key]);
-        colors.push(STATUS_COLORS[item.key]);
+        colors.push(getStatusColor(item.key));
       }
     });
     if (data.length === 0) {
@@ -188,7 +193,7 @@
       type: 'bar',
       data: {
         labels: pa.map(function(p) { return p.paNumber; }),
-        datasets: [{ data: pa.map(function(p) { return roundSmart(p.qty); }), backgroundColor: '#60a5fa', borderRadius: 4, maxBarThickness: 52 }]
+        datasets: [{ data: pa.map(function(p) { return roundSmart(p.qty); }), backgroundColor: getStatusColor('created'), borderRadius: 4, maxBarThickness: 52 }]
       },
       options: {
         responsive: true,
@@ -213,8 +218,8 @@
       data: {
         labels: daily.map(function(r) { return r.day.slice(5); }),
         datasets: [
-          { label: 'Нарядов', data: daily.map(function(r) { return r.orders; }), backgroundColor: '#2563eb', borderRadius: 3, maxBarThickness: 26, yAxisID: 'y' },
-          { label: 'Объём', data: daily.map(function(r) { return roundSmart(r.qty); }), type: 'line', borderColor: '#f59e0b', backgroundColor: '#f59e0b', tension: 0.3, yAxisID: 'y1' }
+          { label: 'Нарядов', data: daily.map(function(r) { return r.orders; }), backgroundColor: getStatusColor('in_progress'), borderRadius: 3, maxBarThickness: 26, yAxisID: 'y' },
+          { label: 'Объём', data: daily.map(function(r) { return roundSmart(r.qty); }), type: 'line', borderColor: getStatusColor('in_progress'), backgroundColor: getStatusColor('in_progress'), tension: 0.3, yAxisID: 'y1' }
         ]
       },
       options: {
@@ -256,7 +261,7 @@
       (s.machinesBusy && s.machinesBusy.length
         ? '<div class="tablewrap"><table class="table"><thead><tr><th>Станок</th><th>Оператор</th><th>Смена с</th></tr></thead><tbody>' + busyRows + '</tbody></table></div>'
         : emptyBlock('Смены не открыты')) +
-      (idle ? '<p class="muted" style="margin-top:0.5rem">Свободны: ' + escHtml(idle) + '</p>' : '') +
+      (idle ? '<p class="muted mt-75">Свободны: ' + escHtml(idle) + '</p>' : '') +
       '</div>';
   }
 
@@ -360,7 +365,7 @@
   function renderLaunches(launches) {
     var el = document.getElementById('launchesSection');
     if (!launches || launches.length === 0) {
-      el.innerHTML = '<div class="panel"><h3>Запуски</h3>' + emptyBlock('Нет запусков') + '</div>';
+      el.innerHTML = '<div class="panel"><h3>Запуски</h3>' + emptyBlock('Нет запусков', '<button onclick="switchTab(\'plan\')" class="btn btn--primary">Создать первый запуск</button>') + '</div>';
       return;
     }
     var html = '<div class="panel"><h3>Запуски</h3><div class="tablewrap"><table class="table"><thead><tr>' +
@@ -422,8 +427,10 @@
     var paNumber = document.getElementById('launchPA').value.trim();
     var launchType = document.getElementById('launchType').value;
     var user = getCurrentUser();
-    if (!qty || qty <= 0) { showToast('Укажите количество', true); return; }
-    if (!paNumber) { showToast('Укажите № заказа', true); return; }
+    clearInputError('launchQty');
+    if (!qty || qty <= 0) { showInputError('launchQty', 'Укажите количество больше 0'); return; }
+    clearInputError('launchPA');
+    if (!paNumber) { showInputError('launchPA', 'Укажите № заказа'); return; }
 
     try {
       await api('/api/launches', {
@@ -451,7 +458,8 @@
   }
 
   async function deleteLaunch(id) {
-    if (!confirm('Удалить запуск ' + id + '? Связанные наряды будут удалены.')) return;
+    var confirmed = await modalConfirm('Удалить запуск', 'Удалить запуск ' + id + '? Связанные наряды будут удалены.');
+    if (!confirmed) return;
     try {
       await api('/api/launches/' + encodeURIComponent(id), { method: 'DELETE' });
       showToast('Запуск удалён');

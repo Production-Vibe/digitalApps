@@ -2,8 +2,93 @@ function badge(text, tone) {
   return '<span class="badge badge--' + (tone || 'muted') + '">' + escHtml(text) + '</span>';
 }
 
-function emptyBlock(text) {
-  return '<div class="empty-block">' + escHtml(text) + '</div>';
+function emptyBlock(text, ctaHtml) {
+  var cta = ctaHtml ? '<div class="empty-block__cta mt-75">' + ctaHtml + '</div>' : '';
+  return '<div class="empty-block">' + escHtml(text) + cta + '</div>';
+}
+
+/* ---------- Кастомные модальные окна (замена prompt/confirm) ---------- */
+
+var _modalResolve = null;
+
+function modalClose(value) {
+  var el = document.getElementById('ui-modal');
+  if (el) el.remove();
+  if (_modalResolve) {
+    _modalResolve(value);
+    _modalResolve = null;
+  }
+}
+
+function modalConfirm(title, message) {
+  return new Promise(function(resolve) {
+    var existing = document.getElementById('ui-modal');
+    if (existing) existing.remove();
+    var el = document.createElement('div');
+    el.id = 'ui-modal';
+    el.className = 'modal-confirm';
+    el.innerHTML =
+      '<div class="modal-confirm__box">' +
+      '<h3>' + escHtml(title) + '</h3>' +
+      '<div class="modal-confirm__msg">' + escHtml(message) + '</div>' +
+      '<div class="modal-actions">' +
+      '<button type="button" class="btn btn--sm btn--ghost" onclick="modalClose(null)">Отмена</button>' +
+      '<button type="button" class="btn btn--sm btn--primary" onclick="modalClose(true)">Ок</button>' +
+      '</div>' +
+      '</div>';
+    document.body.appendChild(el);
+    el.style.display = 'flex';
+    _modalResolve = resolve;
+  });
+}
+
+function modalPrompt(title, placeholder) {
+  return new Promise(function(resolve) {
+    var existing = document.getElementById('ui-modal');
+    if (existing) existing.remove();
+    var el = document.createElement('div');
+    el.id = 'ui-modal';
+    el.className = 'modal-prompt';
+    el.innerHTML =
+      '<div class="modal-prompt__box">' +
+      '<h3>' + escHtml(title) + '</h3>' +
+      '<input type="text" id="ui-modal-input" class="modal-prompt__input" placeholder="' + escHtml(placeholder) + '">' +
+      '<div class="modal-actions">' +
+      '<button type="button" class="btn btn--sm btn--ghost" onclick="modalClose(null)">Отмена</button>' +
+      '<button type="button" class="btn btn--sm btn--primary" onclick="modalClose(document.getElementById(\'ui-modal-input\').value)">Ок</button>' +
+      '</div>' +
+      '</div>';
+    document.body.appendChild(el);
+    el.style.display = 'flex';
+    var input = document.getElementById('ui-modal-input');
+    if (input) input.focus();
+    _modalResolve = resolve;
+  });
+}
+
+/* ---------- Состояния валидации форм (пункт 5) ---------- */
+
+function showInputError(inputId, message) {
+  var input = document.getElementById(inputId);
+  if (!input) return;
+  input.classList.add('input-error');
+  var existing = input.parentNode.querySelector('.form-error');
+  if (existing) existing.textContent = message;
+  else {
+    var err = document.createElement('span');
+    err.className = 'form-error';
+    err.textContent = message;
+    input.parentNode.appendChild(err);
+  }
+  input.focus();
+}
+
+function clearInputError(inputId) {
+  var input = document.getElementById(inputId);
+  if (!input) return;
+  input.classList.remove('input-error');
+  var err = input.parentNode.querySelector('.form-error');
+  if (err) err.remove();
 }
 
 function roundSmart(n) {

@@ -23,6 +23,8 @@
 <body data-active-section="<%= activeSection %>">
   <header class="top-bar">
     <button class="top-bar__toggle" id="sidebarToggle" type="button" aria-label="Открыть меню">☰</button>
+    <div class="top-bar__title" id="topBarTitle"><%= typeof title !== 'undefined' ? title : '' %></div>
+    <div class="top-bar__role-switch" id="topBarRoleSwitch"></div>
   </header>
 
   <div class="sidebar__overlay" id="sidebarOverlay"></div>

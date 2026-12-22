@@ -5,11 +5,24 @@
 
 ## В работе
 
-- **21.12.2026 — UI-аудит приложения.** (спека `docs/specs/ui-design.md`) — **В ПРОЦЕССЕ**
-  - Проведён полный аудит 5 ролевых вью, `layout.ejs`, `styles.css` (1014 строк), `ui.js`, `sidebar.js`, `api.js`.
-  - Выявлены проблемы: пустой `top-bar` без заголовка страницы, хардкодные hex-статусы в JS, инлайн-стили, нативные `prompt()`/`confirm()`, баг `badge--warning`→`badge--warn`, пустые состояния без призыва к действию, слабая мобильная адаптация.
-  - Следующий шаг: согласовать `ui-design.md` с пользователем, затем приоритетные правки CSS/вью.
-  - `npm run build` + `npm run check` не запускались (изменений в коде ещё нет).
+- **22.12.2026 — UI-рефакторинг приложения (8 пунктов из docs/specs/ui-design.md).** (спека `docs/specs/ui-design.md`, база `docs/specs/design.md`) — **ЗАВЕРШЁН**
+  - 1. Top-bar заполнен: заголовок страницы (`<%= title %>`) + переключатель ролей админа (`top-bar__role-switch`, только admin) в `layout.ejs`; логика рендера переключателя в `sidebar.js` (`renderRoleSwitchHtml`/`initRoleSwitchHandlers`).
+  - 2. Баг `badge--warning` → `badge--warn` исправлен в `admin.ejs` (статус pending заявок).
+  - 3. Инлайн-стили убраны в CSS-классы: `.launch-search-results`, `.report-period`, `.otk-close-inputs`, утилиты `.mt-1`/`.mt-05` в `styles.css`; поправлены `master-app.ejs`, `otk-app.ejs`, `operator.ejs`.
+  - 4. `prompt()`/`confirm()` заменены на кастомные модалки `modalConfirm`/`modalPrompt` в `ui.js`; применены в `admin.ejs` (утвердить/отклонить заявку), `master-app.ejs` (удалить запуск), `otk-app.ejs` (проверка перехода: принято+брак).
+  - 5. Состояния валидации форм: `showInputError`/`clearInputError` + `.input-error`/`.form-error` в `ui.js`; применены в формах мастера (создание запуска), смены (выдача наряда), оператора (переход/открытие смены), ОТК (доработка).
+  - 6. CSS-переменные для статусов вместо хардкодных hex: `--status-created/--status-in-progress/--status-waiting-otk/--status-rework/--status-closed` в `:root`; хелпер `getStatusColor()` в `master-app.ejs`; chart-датасеты мастера через переменные.
+  - 7. Пустые состояния с CTA: `emptyBlock(text, ctaHtml)` в `ui.js`; CTA добавлены в пустые состояния мастер/смена/оператор/ОТК.
+  - 8. Мобильная адаптация: доп. breakpoint `@media (max-width: 480px)` (шрифты, панели, таблицы, инпуты, модалки, отчеты/OTK-инпуты в колонку, сайдбар-кнопка 48×48) в `styles.css`.
+  - Новые токены `:root`: `--accent-glow`, `--accent-active`, `--ink-alpha`, `--ink-alpha-light`, `--overlay`, `--info-alpha`, `--error-hover`, `--error-glow`, `--status-*`. Хардкод hex в CSS заменён на переменные.
+  - `npm run build` + `npm run check` — exit 0.
+  - E2E против `localhost:3000` (Docker, пересобран `server-app-1`): test_auth_flow 32/32, test_admin 5/5, test_master 12/12, test_shift 4/4, test_operator 6/6, test_otk 4/4, test_bizcycle 52/52, test_catalog_crud 15/15, test_dict_catalog 34/34 — **все 100% (164/164)**. `test_bizcycle.py` актуализирован: `prompt`-диалоги заменены на заполнение модалок `#ui-modal`; `GET /health` → `{"status":"ok","db":"connected"}`.
+
+- **22.12.2026 — Доработка дефектов после аудита UI-рефакторинга.** (ветка `feat/ui-rework`, uncommitted-изменения)
+  - Исправлен дефект пункта 6: `getStatusColor()` в `master-app.ejs` — `STATUS_COLORS` хранит `'--status-created'` (без `var()`), chart-датасет через `getStatusColor()`; диаграммы мастера окрашиваются цветами статусов, а не серым fallback `#8E8E93`.
+  - Убраны остаточные инлайн-стили (пункт 3): `master-app.ejs` (`width:auto` → `.report-period__input`), `operator.ejs` (`margin-top:0.75rem` → `.mt-75`); то же `.mt-75` применено в `ui.js` (`empty-block__cta`) и `login.ejs`; добавлены утилиты `.mt-75` и `.report-period__input` в `styles.css`.
+  - Исправлен недостижимый `clearInputError()` (стоял после `return`) — перенесён перед валидацией в `master-app.ejs`, `operator.ejs`, `shift-app.ejs`, `otk-app.ejs`.
+  - Проверено лично: `npm run build` exit 0, `npm run check` exit 0, все 7 EJS-шаблона компилируются через `ejs.compile`. Маршруты/API/селекторы без изменений — предыдущий E2E-прогон 164/164 остаётся актуальным.
 
 - **~21.12.2026 — Единый Docker-контур, одна БД (без MOSD).~** (спека `docs/specs/docker-single-db.md`) — **ЗАВЕРШЁН**
   - Переведено на `docker compose up --build` (контейнеры `app` + `db`).
@@ -155,7 +168,6 @@
 ## Открытые баги / TODO
 
 - [ ] **D3:** COLD-старт драйвера в неинтерактивном режиме (проблема с `question`-тулом при `ND_LOOP_DRIVER=1`). Обход: синхронизация `state.json` с брифом.
-- [ ] UI-рефакторинг: согласовать и реализовать `docs/specs/ui-design.md` (top-bar, статусы через переменные, уход от инлайн-стилей, модалки вместо prompt, пустые состояния с CTA, мобильная адаптация).
 - [x] Деплой на стенд `digital_narad` (`docker compose up -d --build`) — выполнен 07.12.2026.
 
 ## Справочники

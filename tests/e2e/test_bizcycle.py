@@ -136,18 +136,6 @@ def wait_detached(page, number, section, timeout=20000):
         return False
 
 
-def make_dialog_handler(qty):
-    """Accept the two checkTransition prompts: accepted=qty, defect=0."""
-
-    def _h(dialog):
-        if "Принято" in dialog.message:
-            dialog.accept(str(qty))
-        else:
-            dialog.accept("0")
-
-    return _h
-
-
 def master_create_launches(page):
     runner.check("master: вход", "Планирование" in page.inner_text("body"), "")
     page.goto(config.APP_URL + "/master?tab=plan", wait_until="networkidle", timeout=30000)
@@ -436,8 +424,19 @@ def otk_check_and_close(page, number, qty):
     if not wait_selector(page, "#naryadContent button:has-text('Проверить')"):
         runner.check("otk: наряд открыт, есть переходы (" + number + ")", False, "")
         return
-    page.on("dialog", make_dialog_handler(qty))
     page.locator("#naryadContent button:has-text('Проверить')").first.click()
+    # Первая модалка: принято
+    if not wait_selector(page, "#ui-modal-input"):
+        runner.check("otk: модалка проверки (принято) (" + number + ")", False, "")
+        return
+    page.fill("#ui-modal-input", str(qty))
+    page.click("#ui-modal button:has-text('Ок')")
+    # Вторая модалка: брак
+    if not wait_selector(page, "#ui-modal-input"):
+        runner.check("otk: модалка проверки (брак) (" + number + ")", False, "")
+        return
+    page.fill("#ui-modal-input", "0")
+    page.click("#ui-modal button:has-text('Ок')")
     if not wait_text(page, "Проверен", root=page.locator("#naryadContent")):
         runner.check("otk: переход проверен (" + number + ")", False, "")
         return
