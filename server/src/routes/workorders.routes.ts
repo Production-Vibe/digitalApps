@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { prisma } from '../lib/prisma';
-import { requireAuth } from '../middleware/auth';
+import { requireAuth, AuthRequest } from '../middleware/auth';
 import { generateNaryadId } from '../lib/id';
 import { param, queryStr } from '../lib/request';
 import { roundSmart } from '../lib/round';
@@ -90,35 +90,74 @@ router.post('/issue', requireAuth('shift'), async (req, res) => {
   res.status(201).json(order);
 });
 
-router.get('/my/list', requireAuth('operator'), async (req, res) => {
-  const operator = queryStr(req, 'operator');
-  if (!operator) { res.status(400).json({ error: 'operator обязателен' }); return; }
+router.get('/my/list', requireAuth('operator'), async (req: AuthRequest, res) => {
+  const operatorLogin =
+    req.user!.role === 'operator' ? req.user!.login : queryStr(req, 'operator');
+  if (!operatorLogin) {
+    res.status(400).json({ error: 'operator обязателен' });
+    return;
+  }
   const orders = await prisma.workOrders.findMany({
-    where: { operator, status: { in: ['created', 'in_progress', 'rework'] } },
+    where: { operator: operatorLogin, status: { in: ['created', 'in_progress', 'rework'] } },
     orderBy: { number: 'desc' },
   });
   res.json(orders);
 });
 
-router.get('/my/closed', requireAuth('operator'), async (req, res) => {
-  const operator = queryStr(req, 'operator');
-  if (!operator) { res.status(400).json({ error: 'operator обязателен' }); return; }
+router.get('/my/closed', requireAuth('operator'), async (req: AuthRequest, res) => {
+  const operatorLogin =
+    req.user!.role === 'operator' ? req.user!.login : queryStr(req, 'operator');
+  if (!operatorLogin) {
+    res.status(400).json({ error: 'operator обязателен' });
+    return;
+  }
   const orders = await prisma.workOrders.findMany({
-    where: { operator, status: 'closed' },
+    where: { operator: operatorLogin, status: 'closed' },
     orderBy: { number: 'desc' },
     take: 50,
   });
   res.json(orders);
 });
 
-router.put('/:number/status', requireAuth('operator'), async (req, res) => {
+router.put('/:number/status', requireAuth('operator'), async (req: AuthRequest, res) => {
   const { status } = req.body;
   if (!status) { res.status(400).json({ error: 'status обязателен' }); return; }
-  const order = await prisma.workOrders.update({
+
+  const order = await prisma.workOrders.findUnique({
+    where: { number: param(req, 'number') },
+    include: { transitions: true },
+  });
+  if (!order) { res.status(404).json({ error: 'Наряд не найден' }); return; }
+
+  if (order.operator !== req.user!.login && req.user!.role !== 'admin') {
+    res.status(403).json({ error: 'Недостаточно прав' }); return;
+  }
+
+  const allowed = ['in_progress', 'waiting_otk'];
+  if (!allowed.includes(status)) {
+    res.status(400).json({ error: 'Оператор не может установить этот статус' }); return;
+  }
+
+  const nextMap: Record<string, string[]> = {
+    created: ['in_progress'],
+    in_progress: ['waiting_otk'],
+  };
+  if (!nextMap[order.status]?.includes(status)) {
+    res.status(400).json({ error: `Недопустимый переход ${order.status} → ${status}` }); return;
+  }
+
+  if (status === 'waiting_otk') {
+    const allDone = order.transitions.every((t) => t.status === 'completed');
+    if (!allDone) {
+      res.status(400).json({ error: 'Не все технологические переходы выполнены' }); return;
+    }
+  }
+
+  const updated = await prisma.workOrders.update({
     where: { number: param(req, 'number') },
     data: { status },
   });
-  res.json(order);
+  res.json(updated);
 });
 
 export default router;

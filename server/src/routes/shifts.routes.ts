@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { prisma } from '../lib/prisma';
-import { requireAuth } from '../middleware/auth';
+import { requireAuth, AuthRequest } from '../middleware/auth';
 import { generateShiftId } from '../lib/id';
 import { param, queryStr } from '../lib/request';
 
@@ -59,11 +59,14 @@ router.post('/open', requireAuth('operator'), async (req, res) => {
   res.status(201).json(shift);
 });
 
-router.post('/close/:id', requireAuth('operator'), async (req, res) => {
+router.post('/close/:id', requireAuth('operator'), async (req: AuthRequest, res) => {
   const id = param(req, 'id');
   const shift = await prisma.shifts.findUnique({ where: { id } });
   if (!shift) { res.status(404).json({ error: 'Смена не найдена' }); return; }
   if (shift.status !== 'open') { res.status(400).json({ error: 'Смена уже закрыта' }); return; }
+  if (shift.operator !== req.user!.login && req.user!.role !== 'admin') {
+    res.status(403).json({ error: 'Недостаточно прав' }); return;
+  }
   const updated = await prisma.shifts.update({
     where: { id },
     data: { status: 'closed', closedAt: new Date() },

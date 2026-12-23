@@ -9,6 +9,17 @@ export interface EmployeeInput {
   password?: string;
 }
 
+/**
+ * Санитизирует ФИО: удаляет HTML-теги и опасные символы,
+ * обрезает пробелы по краям. Защита от хранимого XSS (C4).
+ */
+export function sanitizeFullName(value: string): string {
+  return String(value || '')
+    .replace(/<[^>]*>/g, '')
+    .replace(/[&"'`]/g, '')
+    .trim();
+}
+
 export interface EmployeeView {
   login: string;
   fullName: string;
@@ -63,7 +74,7 @@ export async function createApplication(
   const application = await prisma.employeeApplication.create({
     data: {
       login: input.login,
-      fullName: input.fullName,
+      fullName: sanitizeFullName(input.fullName),
       role: input.role,
       passwordHash,
       status: 'pending',
@@ -89,7 +100,7 @@ export async function createEmployee(input: EmployeeInput): Promise<EmployeeView
   const employee = await prisma.employees.create({
     data: {
       login: input.login,
-      fullName: input.fullName,
+      fullName: sanitizeFullName(input.fullName),
       role: input.role,
       password: passwordHash,
       isActive: true,
