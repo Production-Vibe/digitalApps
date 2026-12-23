@@ -573,7 +573,12 @@ body {
   width: 96px;
   height: auto;
   margin: 0 auto 0.5rem;
-  border-radius: var(--radius-sm);
+  color: var(--accent);
+}
+
+/* страница входа без топ-бара и сайдбара: убрать отступ под отсутствующий топ-бар */
+[data-active-section="login"] .container {
+  padding-top: 1.5rem;
 }
 
 .auth-card__title {
@@ -970,9 +975,9 @@ details summary strong { color: var(--ink-2); }
   width: 100%;
 }
 .sidebar__brand-link:hover { color: var(--ink); }
-.sidebar__brand-img {
-  width: 28px;
-  height: 28px;
+.sidebar__brand-mark {
+  width: 30px;
+  height: auto;
   border-radius: 8px;
   flex: none;
   display: block;
