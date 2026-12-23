@@ -978,6 +978,7 @@ details summary strong { color: var(--ink-2); }
 .sidebar__brand-mark {
   width: 30px;
   height: auto;
+  color: var(--accent);
   border-radius: 8px;
   flex: none;
   display: block;

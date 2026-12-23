@@ -5,6 +5,28 @@
 
 ## В работе
 
+- **23.12.2026 — Логотип «ЦифровойНаряд» перерисован по образцу `.artifacts/LOGO.png`.** (ветка `feat/ui-rework`) — **ЗАВЕРШЁН**
+  - Логотип — 6-лепестковая вращательная фигура (6 одинаковых треугольных лепестков с поворотом 60° вокруг центра), inline-SVG `viewBox="0 0 32 32"`, `fill="currentColor" stroke="currentColor" stroke-width="0.3" stroke-linejoin="round"`, `aria-hidden="true"`.
+  - Временный значок заменён в `server/src/views/layout.ejs` (`.sidebar__brand-mark`, 30px) и `server/src/views/login.ejs` (`.auth-logo`, 96px); в `styles.css` для `.sidebar__brand-mark` задан `color: var(--accent)` (`.auth-logo` уже `var(--accent)` → `#007AFF`).
+  - Ссылок на `/icons/logo.png` в шаблонах нет.
+  - Верификация: `npm run build` exit 0, `npm run check` exit 0, все 7 EJS-шаблонов компилируются через `ejs.compile`; стенд пересобран (`docker compose up -d --build`), `GET /health` → `{status:'ok', db:'connected'}`; Playwright на живом стенде: логотип `rgb(0,122,255)` 96px на `/login` и 30px в сайдбаре `/admin`, без `logo.png`.
+  - Деплой на стенд выполнен. Следующий шаг: «тестируй».
+
+- **23.12.2026 — Убрать сайдбар со страницы входа и отрисовать логотип SVG.** (ветка `feat/ui-rework`, коммит `d147b62`) — **ЗАВЕРШЁН**
+  - На `/login` больше не рендерится обёртка приложения (топ-бар + сайдбар + оверлей) — страница входа standalone, `activeSection='login'` исключает шелл из `layout.ejs`.
+  - Логотип заменён с растрового `/icons/logo.png` на отрисованный inline-SVG (в сайдбаре `.sidebar__brand-mark` и на входе `.auth-logo`), цвет через `currentColor`/акцент.
+  - Убран вызов `initSidebar()` на `/login` (иначе падает на отсутствующих элементах сайдбара); поправлены стили (`.auth-logo`, `.sidebar__brand-mark`) и убран 72px отступ контейнера без топ-бара (`[data-active-section="login"] .container`).
+  - Верификация: `npm run build` exit 0, `npm run check` exit 0, `login.ejs`/`layout.ejs` компилируются через `ejs.compile`, стенд пересобран (`docker compose up -d --build`), `GET /login` отдаёт страницу без сайдбара с inline-SVG логотипом.
+  - Деплой на стенд `digital_narad` выполнен (`docker compose up -d --build`).
+
+- **23.12.2026 — Исправление критических уязвимостей аудита (C1–C4).** (ветка `feat/ui-rework`, коммит `6819223`, тег `v1.0-audit-fix`) — **ЗАВЕРШЁН**
+  - C1 — IDOR в `GET /api/work-orders/my/list` и `/my/closed`: для роли `operator` фильтрация жёстко по `req.user.login`, query `operator` игнорируется.
+  - C2 — обход статуса в `PUT /api/work-orders/:number/status`: проверка владения нарядом, матрица переходов `created → in_progress → waiting_otk` для оператора, проверка что все `Transitions` имеют `status='completed'` перед `waiting_otk`; `closed`/`rework`/`done`/`fabricated` запрещены оператору (400).
+  - C3 — закрытие чужой смены в `POST /api/shifts/close/:id`: проверка `shift.operator === req.user.login` (или `admin`), иначе `403`.
+  - C4 — хранимая XSS в `fullName`: хелпер `sanitizeFullName` в `server/src/lib/employees.ts`, применяется при `createApplication` и `createEmployee` (регистрация, заявки, прямое создание).
+  - Верификация: `npm run build` exit 0, `npm run check` exit 0, все уязвимости воспроизведены через `curl` на стенде `http://localhost:3000` и блокируются (403/400).
+  - Деплой на стенд `digital_narad` выполнен (`docker compose up -d --build`).
+
 - **22.12.2026 — Доработка UI-рефакторинга (закрыты 3 оставшихся пункта).** (ветка `feat/ui-rework`) — **ЗАВЕРШЁН**
   1. `login.ejs` переведен на общую обёртку `layout.ejs` (`page.routes.ts` рендерит через `renderPage`), единый сайдбар и топ-бар, убраны дублирующие подключения скриптов/стилей, `initSession()` + редирект по ролям сохранены.
   2. Бейджи в таблицах унифицированы на CSS-переменные `--status-*` (`master-app.ejs`, `shift-app.ejs`, `operator.ejs`, `otk-app.ejs`), в `styles.css` добавлены классы `.badge--status-*`.
