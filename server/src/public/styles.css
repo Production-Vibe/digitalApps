@@ -8,6 +8,7 @@
   --muted: #8E8E93;
   --accent: #007AFF;
   --accent-hover: #0A84FF;
+  --logo: #FF6711;
   --ok: #30D158;
   --ok-bg: rgba(48,209,88,0.15);
   --warn: #FF9F0A;
@@ -573,7 +574,7 @@ body {
   width: 96px;
   height: auto;
   margin: 0 auto 0.5rem;
-  color: var(--accent);
+  color: var(--logo);
 }
 
 /* страница входа без топ-бара и сайдбара: убрать отступ под отсутствующий топ-бар */
@@ -978,7 +979,7 @@ details summary strong { color: var(--ink-2); }
 .sidebar__brand-mark {
   width: 30px;
   height: auto;
-  color: var(--accent);
+  color: var(--logo);
   border-radius: 8px;
   flex: none;
   display: block;

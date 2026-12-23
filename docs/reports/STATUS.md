@@ -7,9 +7,9 @@
 
 - **23.12.2026 — Логотип «ЦифровойНаряд» перерисован по образцу `.artifacts/LOGO.png`.** (ветка `feat/ui-rework`) — **ЗАВЕРШЁН**
   - Логотип — 6-лепестковая вращательная фигура (6 одинаковых треугольных лепестков с поворотом 60° вокруг центра), inline-SVG `viewBox="0 0 32 32"`, `fill="currentColor" stroke="currentColor" stroke-width="0.3" stroke-linejoin="round"`, `aria-hidden="true"`.
-  - Временный значок заменён в `server/src/views/layout.ejs` (`.sidebar__brand-mark`, 30px) и `server/src/views/login.ejs` (`.auth-logo`, 96px); в `styles.css` для `.sidebar__brand-mark` задан `color: var(--accent)` (`.auth-logo` уже `var(--accent)` → `#007AFF`).
+  - Временный значок заменён в `server/src/views/layout.ejs` (`.sidebar__brand-mark`, 30px) и `server/src/views/login.ejs` (`.auth-logo`, 96px); в `styles.css` добавлена переменная `--logo: #FF6711` (оригинальный цвет образца), оба класса используют `color: var(--logo)`.
   - Ссылок на `/icons/logo.png` в шаблонах нет.
-  - Верификация: `npm run build` exit 0, `npm run check` exit 0, все 7 EJS-шаблонов компилируются через `ejs.compile`; стенд пересобран (`docker compose up -d --build`), `GET /health` → `{status:'ok', db:'connected'}`; Playwright на живом стенде: логотип `rgb(0,122,255)` 96px на `/login` и 30px в сайдбаре `/admin`, без `logo.png`.
+  - Верификация: `npm run build` exit 0, `npm run check` exit 0, все 7 EJS-шаблонов компилируются через `ejs.compile`; стенд пересобран (`docker compose up -d --build`), `GET /health` → `{status:'ok', db:'connected'}`; Playwright на живом стенде: логотип `rgb(255,103,17)` 96px на `/login` и 30px в сайдбаре `/admin`, без `logo.png`.
   - Деплой на стенд выполнен. Следующий шаг: «тестируй».
 
 - **23.12.2026 — Убрать сайдбар со страницы входа и отрисовать логотип SVG.** (ветка `feat/ui-rework`, коммит `d147b62`) — **ЗАВЕРШЁН**
