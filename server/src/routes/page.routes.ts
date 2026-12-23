@@ -2,18 +2,24 @@ import { Router, type Response } from 'express';
 
 const router = Router();
 
-function renderPage(res: Response, view: string, title: string, activeSection?: string) {
-  res.render(view, {}, (err, html) => {
+function renderPage(res: Response, view: string, title: string, activeSection?: string, locals?: Record<string, any>) {
+  res.render(view, locals || {}, (err, html) => {
     if (err) {
       res.status(500).send('Ошибка рендеринга страницы');
       return;
     }
-    res.render('layout', { body: html, title, activeSection: activeSection || '' });
+    res.render('layout', { body: html, title, activeSection: activeSection || '' }, (err2, html2) => {
+      if (err2) {
+        res.status(500).send('Ошибка рендеринга layout');
+        return;
+      }
+      res.send(html2);
+    });
   });
 }
 
 router.get('/login', (_req, res) => {
-  renderPage(res, 'login', 'Вход', 'login');
+  renderPage(res, 'login', 'Вход', 'login', { error: null });
 });
 
 router.get('/master', (_req, res) => renderPage(res, 'master-app', 'Мастер', 'master'));
